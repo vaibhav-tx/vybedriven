@@ -44,36 +44,65 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const errorMessage = (error as any)?.message || String(error || "");
+  const isChunkError =
+    errorMessage.includes("dynamically imported module") ||
+    errorMessage.includes("Failed to fetch dynamically imported module") ||
+    errorMessage.includes("Loading chunk") ||
+    errorMessage.includes("missing chunk");
+
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+    if (isChunkError && typeof window !== "undefined") {
+      const key = "hd_chunk_reload_ts";
+      const last = Number(sessionStorage.getItem(key) || 0);
+      const now = Date.now();
+      // Auto-reload within 10 seconds of a new deploy so stale client tabs refresh seamlessly
+      if (now - last > 10000) {
+        sessionStorage.setItem(key, String(now));
+        window.location.reload();
+      }
+    }
+  }, [error, isChunkError]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          {isChunkError ? "App Updated — Refreshing..." : "This page didn't load"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {isChunkError
+            ? "A newer version of Vybe Driven was just deployed. Click below to load the latest update."
+            : "Something went wrong on our end. You can try refreshing or head back home."}
         </p>
-        {(error as any)?.message && (
+        {errorMessage && (
           <p className="mt-4 rounded-xl border border-red-500/20 bg-red-950/20 p-2.5 text-xs text-red-400 font-mono text-left max-h-28 overflow-auto">
-            {(error as any).message}
+            {errorMessage}
           </p>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
-              router.invalidate();
-              reset();
+              if (isChunkError && typeof window !== "undefined") {
+                window.location.reload();
+              } else {
+                router.invalidate();
+                reset();
+              }
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            {isChunkError ? "Refresh Now" : "Try again"}
           </button>
           <a
             href="/"
+            onClick={(e) => {
+              if (isChunkError && typeof window !== "undefined") {
+                e.preventDefault();
+                window.location.href = "/";
+              }
+            }}
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Go home
@@ -179,7 +208,7 @@ function RootShell({ children }: { children: ReactNode }) {
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7305932051799995"
           crossOrigin="anonymous"
         />
-        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('dark');try{localStorage.setItem('hd-theme','dark')}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('dark');try{localStorage.setItem('hd-theme','dark')}catch(e){};window.addEventListener('vite:preloadError',function(){window.location.reload();});` }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
