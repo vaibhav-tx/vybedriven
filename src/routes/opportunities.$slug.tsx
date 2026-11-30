@@ -1793,15 +1793,32 @@ function OpportunityDetails() {
                           </p>
 
                           <div className="mt-3.5 space-y-2.5">
-                            <a
-                              href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/15 text-neon hover:bg-neon hover:text-black font-extrabold text-xs sm:text-sm py-2.5 shadow-glow-soft transition"
-                            >
-                              <Sparkles className="size-4 shrink-0" />
-                              Open Official PPT Format (Slides) ↗
-                            </a>
+                            {/* Unstop-Style Dual Template Box */}
+                            <div className="rounded-xl border border-neon/40 bg-black/60 p-3 space-y-2">
+                              <span className="text-[11px] font-extrabold uppercase tracking-wider text-neon flex items-center gap-1.5">
+                                <Sparkles className="size-3.5 shrink-0" /> PPT Templates (Use Accordingly)
+                              </span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <a
+                                  href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center justify-between gap-1.5 rounded-lg border border-neon/50 bg-neon/15 px-3 py-2 text-xs font-bold text-neon hover:bg-neon hover:text-black transition"
+                                >
+                                  <span className="truncate">PS 01 - 04 Template 📊</span>
+                                  <ExternalLink className="size-3 shrink-0" />
+                                </a>
+                                <a
+                                  href="https://docs.google.com/presentation/d/1mEGGuG2a7uxFXNWNwKJSyWJCtebbO7cRl9S02d7SiMk/edit"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center justify-between gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-400 hover:text-black transition"
+                                >
+                                  <span className="truncate">PS 05 (Design &amp; Branding) 🎨</span>
+                                  <ExternalLink className="size-3 shrink-0" />
+                                </a>
+                              </div>
+                            </div>
 
                             <Button
                               type="button"
@@ -1811,7 +1828,7 @@ function OpportunityDetails() {
                               {userRegRecord?.submission?.pptUrl ? (
                                 <>
                                   <CheckCircle2 className="size-4 mr-1.5" />
-                                  View / Edit PPT Submission ✓
+                                  View Submitted Entry ✓
                                 </>
                               ) : (
                                 <>
@@ -1824,7 +1841,7 @@ function OpportunityDetails() {
                             {userRegRecord?.submission?.pptUrl && (
                               <div className="flex items-center justify-between text-[11px] px-1 text-muted-foreground pt-0.5">
                                 <span className="text-emerald-400 font-bold truncate max-w-[190px]">
-                                  ✓ {userRegRecord.submission.projectTitle}
+                                  ✓ Submitted
                                 </span>
                                 {!isInvalidPptLink(userRegRecord.submission.pptUrl) ? (
                                   <a
@@ -1833,11 +1850,11 @@ function OpportunityDetails() {
                                     rel="noopener noreferrer"
                                     className="text-neon hover:underline font-semibold inline-flex items-center gap-1"
                                   >
-                                    View Submitted Deck ↗
+                                    Open Slides ↗
                                   </a>
                                 ) : (
                                   <span className="text-amber-400 font-semibold text-[10px]">
-                                    ⚠️ Invalid link (re-submit)
+                                    ⚠️ Invalid link
                                   </span>
                                 )}
                               </div>
@@ -1859,15 +1876,31 @@ function OpportunityDetails() {
                             Quasar 5.0 PPT submission round unlocks once your squad has at least 2 members (currently {squadMemberCount}/4). Invite a teammate using your team code (<strong>{userRegRecord?.teamCode || userRegRecord?.id}</strong>) to unlock submission!
                           </p>
                           <div className="mt-3.5 space-y-2">
-                            <a
-                              href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/10 text-neon hover:bg-neon hover:text-black font-bold text-xs py-2.5 transition"
-                            >
-                              <Sparkles className="size-3.5 shrink-0" />
-                              Preview Official PPT Format (Slides) ↗
-                            </a>
+                            <div className="rounded-xl border border-neon/30 bg-black/60 p-2.5 space-y-1.5">
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-neon flex items-center gap-1.5">
+                                <Sparkles className="size-3 shrink-0" /> PPT Templates (Prepare In Advance)
+                              </span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <a
+                                  href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center justify-between gap-1.5 rounded-lg border border-neon/40 bg-neon/10 px-2.5 py-1.5 text-[11px] font-bold text-neon hover:bg-neon hover:text-black transition"
+                                >
+                                  <span className="truncate">PS 01 - 04 Template 📊</span>
+                                  <ExternalLink className="size-3 shrink-0" />
+                                </a>
+                                <a
+                                  href="https://docs.google.com/presentation/d/1mEGGuG2a7uxFXNWNwKJSyWJCtebbO7cRl9S02d7SiMk/edit"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center justify-between gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-400 hover:text-black transition"
+                                >
+                                  <span className="truncate">PS 05 (Design) 🎨</span>
+                                  <ExternalLink className="size-3 shrink-0" />
+                                </a>
+                              </div>
+                            </div>
                             <Button
                               size="sm"
                               onClick={() => setTeamModalOpen(true)}
