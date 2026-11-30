@@ -575,15 +575,24 @@ export function submitRegistration(data: {
   return newReg;
 }
 
-// Merge remote Supabase registrations into local store
-export function mergeRemoteRegistrations(remoteRows: any[]): void {
-  if (typeof window === "undefined" || !Array.isArray(remoteRows) || !remoteRows.length) return;
+// Merge remote Supabase/D1 registrations into local store
+export function mergeRemoteRegistrations(remoteRows: any[], targetSlug?: string): void {
+  if (typeof window === "undefined" || !Array.isArray(remoteRows)) return;
   const localList = getStoredRegistrations();
   const map = new Map<string, EventRegistration>();
 
-  // Add existing local registrations to map
-  for (const r of localList) {
-    map.set(r.id, r);
+  // If syncing a specific event's full authoritative active registrations from D1,
+  // keep local registrations for other events, but purge stale ones for this targetSlug
+  if (targetSlug) {
+    for (const r of localList) {
+      if (r.opportunitySlug !== targetSlug) {
+        map.set(r.id, r);
+      }
+    }
+  } else {
+    for (const r of localList) {
+      map.set(r.id, r);
+    }
   }
 
   // Overlay remote records from Supabase
@@ -623,6 +632,7 @@ export function mergeRemoteRegistrations(remoteRows: any[]): void {
       row.status === "event_config" ||
       row.status === "Archived" ||
       row.opportunity_slug === "archived" ||
+      row.opportunity_slug === "deleted" ||
       row.id?.startsWith("JOINQSR5-") ||
       row.id?.startsWith("JOINGB27-") ||
       row.id?.startsWith("SYSTEM_") ||
@@ -632,6 +642,7 @@ export function mergeRemoteRegistrations(remoteRows: any[]): void {
       row.email?.toLowerCase().includes("probe@example.com")
     ) {
       map.delete(row.id);
+      if (row.team_code) map.delete(row.team_code);
       continue;
     }
 
@@ -717,7 +728,28 @@ export function mergeRemoteRegistrations(remoteRows: any[]): void {
 
 // Get all registrations for an opportunity (organizer view)
 export function getRegistrationsBySlug(slug: string): EventRegistration[] {
-  return getStoredRegistrations().filter((r) => r.opportunitySlug === slug);
+  const all = getStoredRegistrations().filter((r) => r.opportunitySlug === slug);
+  // Deduplicate by leader email: if a participant re-registers after deleting/abandoning a team,
+  // only keep their latest active registration
+  const seenByEmail = new Map<string, EventRegistration>();
+  for (const r of all) {
+    const emailKey = r.email?.trim().toLowerCase();
+    if (!emailKey) {
+      seenByEmail.set(r.id, r);
+      continue;
+    }
+    const existing = seenByEmail.get(emailKey);
+    if (!existing) {
+      seenByEmail.set(emailKey, r);
+    } else {
+      const existingTime = new Date(existing.createdAt || 0).getTime();
+      const newTime = new Date(r.createdAt || 0).getTime();
+      if (newTime > existingTime) {
+        seenByEmail.set(emailKey, r);
+      }
+    }
+  }
+  return Array.from(seenByEmail.values());
 }
 
 // Get count of registrations for an opportunity
@@ -917,13 +949,13 @@ export async function removeTeammateFromTeam(
   return updated;
 }
 
-// Delete entire team registration (Team Leader or Platform Admin only)
+// Delete entire team registration (Team Leader, Organizer, or Platform Admin)
 export async function deleteTeamRegistration(
   registrationId: string,
   user?: { id?: string; email?: string | null } | null
 ): Promise<boolean> {
   const list = getStoredRegistrations();
-  const index = list.findIndex((r) => r.id === registrationId);
+  const index = list.findIndex((r) => r.id === registrationId || r.teamCode === registrationId);
   if (index === -1) {
     throw new Error("Team registration record not found.");
   }
@@ -931,17 +963,23 @@ export async function deleteTeamRegistration(
 
   const uId = user?.id?.trim();
   const uEmail = user?.email?.trim().toLowerCase();
+  const targetOpportunity = current.opportunitySlug ? findOpportunity(current.opportunitySlug) : null;
+  const isOrganizer = targetOpportunity ? isEventOrganizer(targetOpportunity, user) : false;
+
   const isLeader =
     (uId && current.userId && current.userId === uId) ||
     (uEmail && current.email.toLowerCase() === uEmail) ||
-    isPlatformAdmin(user);
+    isPlatformAdmin(user) ||
+    isOrganizer;
 
   if (!isLeader) {
-    throw new Error("Unauthorized: Only the Team Leader can delete this squad.");
+    throw new Error("Unauthorized: Only the Team Leader or Event Organizer can delete this squad.");
   }
 
   // Remove from localStorage
-  const filtered = list.filter((r) => r.id !== registrationId);
+  const filtered = list.filter(
+    (r) => r.id !== registrationId && r.teamCode !== registrationId && r.id !== current.id
+  );
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(filtered));
     notifyStoreChange();
@@ -949,7 +987,10 @@ export async function deleteTeamRegistration(
 
   // Cloud sync to Cloudflare D1: mark as deleted/archived so team is removed
   try {
-    await d1Db.deleteRegistration(registrationId);
+    await d1Db.deleteRegistration(current.id);
+    if (current.teamCode && current.teamCode !== current.id) {
+      await d1Db.deleteRegistration(current.teamCode);
+    }
   } catch (err) {
     console.warn("[Cloud Delete Team] Error syncing deletion to D1:", err);
   }

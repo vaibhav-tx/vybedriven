@@ -53,6 +53,7 @@ import {
   ADMIN_EMAILS,
   findOpportunity,
   saveIdeaSubmission,
+  deleteTeamRegistration,
   type EventRegistration,
   type HostedEvent,
 } from "@/data/events-store";
@@ -191,6 +192,22 @@ function ManageEventsPage() {
     }
   };
 
+  const handleOrganizerDeleteSquad = async (reg: EventRegistration) => {
+    const teamTitle = reg.teamName || reg.fullName;
+    const teamCode = reg.teamCode || reg.id;
+    if (!window.confirm(`Are you sure you want to permanently delete squad "${teamTitle}" (${teamCode})? This cannot be undone.`)) {
+      return;
+    }
+
+    try {
+      await deleteTeamRegistration(reg.id, user);
+      toast.success(`Squad "${teamTitle}" (${teamCode}) deleted.`);
+      setSyncTick((t) => t + 1);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete squad.");
+    }
+  };
+
   // Strictly get only the events hosted by this authenticated user
   const myEvents = useHostedEvents(user?.id, user?.email);
 
@@ -234,7 +251,7 @@ function ManageEventsPage() {
         d1Query(sql, params)
           .then((data) => {
             if (!active || !data || !Array.isArray(data)) return;
-            mergeRemoteRegistrations(data);
+            mergeRemoteRegistrations(data, targetSlug);
             setSyncTick((t) => t + 1);
           })
           .catch(() => {});
@@ -943,13 +960,25 @@ function ManageEventsPage() {
                             })()}
                           </td>
 
-                          {/* Applied date */}
+                          {/* Applied date & Actions */}
                           <td className="px-4 py-3.5 text-xs text-muted-foreground whitespace-nowrap">
-                            {new Date(applicant.createdAt).toLocaleDateString("en-IN", {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            })}
+                            <div className="flex items-center justify-between gap-2.5">
+                              <span>
+                                {new Date(applicant.createdAt).toLocaleDateString("en-IN", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleOrganizerDeleteSquad(applicant)}
+                                className="rounded p-1 text-muted-foreground hover:bg-red-950/40 hover:text-red-400 transition"
+                                title="Delete squad record"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}

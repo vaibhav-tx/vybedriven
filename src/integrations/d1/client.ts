@@ -244,9 +244,9 @@ export const d1Db = {
     const sql = `
       UPDATE registrations
       SET status = 'deleted', opportunity_slug = 'deleted', team_name = '[Deleted Squad]', updated_at = ?
-      WHERE id = ?
+      WHERE id = ? OR team_code = ?
     `;
-    return d1Query(sql, [new Date().toISOString(), id]);
+    return d1Query(sql, [new Date().toISOString(), id, id]);
   },
 
   async getProfile(idOrEmail: string) {
