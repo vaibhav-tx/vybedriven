@@ -1235,24 +1235,8 @@ function OpportunityDetails() {
                   {/* Mobile Registered Team Controls */}
                   {isRegistered && (
                     <div className="mt-3.5 space-y-2.5">
-                      {/* PPT Round 1 CTA - Always accessible for Quasar participants */}
-                      {item.slug === "quasar-5-international-hackathon-2027" ? (
-                        <Button
-                          type="button"
-                          asChild
-                          className="w-full rounded-xl bg-neon text-black font-black text-xs py-3 shadow-glow hover:brightness-105"
-                        >
-                          <a
-                            href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-1.5"
-                          >
-                            <Sparkles className="size-3.5 mr-1 text-black shrink-0" />
-                            <span className="truncate">Official PPT Format (Submissions Open 1 Dec) 📊 ↗</span>
-                          </a>
-                        </Button>
-                      ) : userRegRecord?.teamType === "team" && squadMemberCount >= 2 ? (
+                      {/* Round 1 PPT Submission Button for 2+ squad members */}
+                      {userRegRecord?.teamType === "team" && squadMemberCount >= 2 ? (
                         <Button
                           type="button"
                           onClick={() => setIdeaModalOpen(true)}
@@ -1262,6 +1246,23 @@ function OpportunityDetails() {
                           {userRegRecord?.submission?.pptUrl
                             ? "View / Edit Round 1 PPT Deck ✓"
                             : "Submit Round 1 Idea (PPT) 🚀"}
+                        </Button>
+                      ) : item.slug === "quasar-5-international-hackathon-2027" ? (
+                        <Button
+                          type="button"
+                          asChild
+                          variant="outline"
+                          className="w-full rounded-xl border border-neon/50 bg-neon/10 text-neon font-bold text-xs py-3 hover:bg-neon hover:text-black transition"
+                        >
+                          <a
+                            href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-1.5"
+                          >
+                            <Sparkles className="size-3.5 mr-1 text-neon shrink-0" />
+                            <span className="truncate">Official PPT Format 📊 ↗</span>
+                          </a>
                         </Button>
                       ) : null}
 
@@ -1773,67 +1774,112 @@ function OpportunityDetails() {
                   <div className="mt-5 space-y-4">
                     {/* Unstop-Style Round 1: Idea Submission (PPT Round) Widget */}
                     {item.slug === "quasar-5-international-hackathon-2027" ? (
-                      <div className="rounded-2xl border-2 border-neon/50 bg-gradient-to-br from-neon/15 via-emerald-950/20 to-black p-4 shadow-glow-soft">
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-neon/50 bg-neon/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-neon">
-                            <span className="size-1.5 rounded-full bg-neon animate-pulse" />
-                            Opens 1 Dec 2026 · Online PPT Round
-                          </span>
-                          <span className="text-[11px] text-muted-foreground font-mono">
-                            1 Dec – 25 Dec 2026
-                          </span>
+                      squadMemberCount >= 2 ? (
+                        <div className="rounded-2xl border-2 border-neon/50 bg-gradient-to-br from-neon/15 via-emerald-950/20 to-black p-4 shadow-glow-soft">
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Round 1 Live · Online PPT Round
+                            </span>
+                            <span className="text-[11px] text-muted-foreground font-mono">
+                              Deadline: 25 Dec 2026
+                            </span>
+                          </div>
+
+                          <h3 className="mt-2 text-base font-black text-foreground tracking-tight">
+                            Idea Submission — Quasar 5.0 PPT Round
+                          </h3>
+                          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                            Round 1 PPT submissions are now live! Select your chosen problem statement and submit your slide deck strictly adhering to the official Quasar 5.0 template format.
+                          </p>
+
+                          <div className="mt-3.5 space-y-2.5">
+                            <a
+                              href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/15 text-neon hover:bg-neon hover:text-black font-extrabold text-xs sm:text-sm py-2.5 shadow-glow-soft transition"
+                            >
+                              <Sparkles className="size-4 shrink-0" />
+                              Open Official PPT Format (Slides) ↗
+                            </a>
+
+                            <Button
+                              type="button"
+                              onClick={() => setIdeaModalOpen(true)}
+                              className="w-full rounded-xl bg-neon text-primary-foreground font-black text-xs sm:text-sm py-2.5 shadow-glow hover:brightness-105"
+                            >
+                              {userRegRecord?.submission?.pptUrl ? (
+                                <>
+                                  <CheckCircle2 className="size-4 mr-1.5" />
+                                  View / Edit PPT Submission ✓
+                                </>
+                              ) : (
+                                <>
+                                  <Sparkles className="size-4 mr-1.5" />
+                                  Submit Round 1 Idea (PPT) 🚀
+                                </>
+                              )}
+                            </Button>
+
+                            {userRegRecord?.submission?.pptUrl && (
+                              <div className="flex items-center justify-between text-[11px] px-1 text-muted-foreground pt-0.5">
+                                <span className="text-emerald-400 font-bold truncate max-w-[190px]">
+                                  ✓ {userRegRecord.submission.projectTitle}
+                                </span>
+                                {!isInvalidPptLink(userRegRecord.submission.pptUrl) ? (
+                                  <a
+                                    href={formatExternalUrl(userRegRecord.submission.pptUrl)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-neon hover:underline font-semibold inline-flex items-center gap-1"
+                                  >
+                                    View Submitted Deck ↗
+                                  </a>
+                                ) : (
+                                  <span className="text-amber-400 font-semibold text-[10px]">
+                                    ⚠️ Invalid link (re-submit)
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
-
-                        <h3 className="mt-2 text-base font-black text-foreground tracking-tight">
-                          Idea Submission — Quasar 5.0 PPT Round
-                        </h3>
-                        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                          PPT Submissions officially open on <strong>1 December 2026</strong>. The official Quasar presentation format is available below — open the template and prepare your slides!
-                        </p>
-
-                        <div className="mt-3.5 space-y-2.5">
-                          <a
-                            href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full flex items-center justify-center gap-2 rounded-xl bg-neon text-black font-black text-xs sm:text-sm py-2.5 shadow-glow hover:brightness-105 transition"
-                          >
-                            <Sparkles className="size-4 text-black shrink-0" />
-                            Open Official PPT Format (Slides) ↗
-                          </a>
-
-                          <Button
-                            type="button"
-                            disabled
-                            className="w-full rounded-xl bg-surface border border-border text-muted-foreground font-bold text-xs py-2.5 cursor-not-allowed opacity-80"
-                          >
-                            <Clock className="size-3.5 mr-1.5 text-neon" />
-                            Submissions Open on 1 Dec 2026 🔒
-                          </Button>
-
-                          {userRegRecord?.teamType === "team" && squadMemberCount < 2 && (
-                            <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 leading-tight">
-                              💡 Note: When submission opens on 1 Dec, squads require at least 2 members to submit (currently {squadMemberCount}/4). Invite teammates using your team code!
-                            </p>
-                          )}
-
-                          {userRegRecord?.submission?.pptUrl && (
-                            <div className="flex items-center justify-between text-[11px] px-1 text-muted-foreground pt-0.5">
-                              <span className="text-emerald-400 font-bold truncate max-w-[190px]">
-                                ✓ {userRegRecord.submission.projectTitle}
-                              </span>
-                              <a
-                                href={formatExternalUrl(userRegRecord.submission.pptUrl)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-neon hover:underline font-semibold inline-flex items-center gap-1"
-                              >
-                                View Submitted Deck ↗
-                              </a>
+                      ) : (
+                        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 font-bold text-sm text-amber-300">
+                              <Lock className="size-4 text-amber-400" />
+                              <span>PPT Submission Locked (2+ Members Required)</span>
                             </div>
-                          )}
+                            <span className="text-[11px] text-muted-foreground font-mono">
+                              Deadline: 25 Dec 2026
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-amber-200/90 leading-relaxed">
+                            Quasar 5.0 PPT submission round unlocks once your squad has at least 2 members (currently {squadMemberCount}/4). Invite a teammate using your team code (<strong>{userRegRecord?.teamCode || userRegRecord?.id}</strong>) to unlock submission!
+                          </p>
+                          <div className="mt-3.5 space-y-2">
+                            <a
+                              href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-full flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/10 text-neon hover:bg-neon hover:text-black font-bold text-xs py-2.5 transition"
+                            >
+                              <Sparkles className="size-3.5 shrink-0" />
+                              Preview Official PPT Format (Slides) ↗
+                            </a>
+                            <Button
+                              size="sm"
+                              onClick={() => setTeamModalOpen(true)}
+                              className="w-full rounded-xl bg-amber-500 text-black font-extrabold text-xs hover:bg-amber-400 py-2.5"
+                            >
+                              <Users className="size-3.5 mr-1.5" />
+                              Invite Teammate to Unlock PPT Round
+                            </Button>
+                          </div>
                         </div>
-                      </div>
+                      )
                     ) : (userRegRecord?.teamType !== "team" || squadMemberCount >= 2) ? (
                       <div className="rounded-2xl border-2 border-neon/50 bg-gradient-to-br from-neon/15 via-emerald-950/20 to-black p-4 shadow-glow-soft">
                         <div className="flex items-center justify-between">
@@ -2155,7 +2201,17 @@ function OpportunityDetails() {
                       <span className="truncate">Manage Team</span>
                     </Button>
 
-                    {item.slug === "quasar-5-international-hackathon-2027" ? (
+                    {userRegRecord?.teamType === "team" && squadMemberCount >= 2 ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setIdeaModalOpen(true)}
+                        className="rounded-xl border-neon/50 text-neon font-bold text-xs h-10 px-2 hover:bg-neon hover:text-black flex items-center justify-center gap-1.5"
+                      >
+                        <Sparkles className="size-3.5 shrink-0" />
+                        <span className="truncate">{userRegRecord?.submission?.pptUrl ? "Edit PPT" : "Submit PPT 🚀"}</span>
+                      </Button>
+                    ) : item.slug === "quasar-5-international-hackathon-2027" ? (
                       <Button
                         size="sm"
                         variant="outline"
@@ -2172,16 +2228,6 @@ function OpportunityDetails() {
                           <span className="truncate">PPT Format 📊</span>
                         </a>
                       </Button>
-                    ) : userRegRecord?.teamType === "team" && squadMemberCount >= 2 ? (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setIdeaModalOpen(true)}
-                        className="rounded-xl border-neon/50 text-neon font-bold text-xs h-10 px-2 hover:bg-neon hover:text-black flex items-center justify-center gap-1.5"
-                      >
-                        <Sparkles className="size-3.5 shrink-0" />
-                        <span className="truncate">{userRegRecord?.submission?.pptUrl ? "Edit PPT" : "Submit PPT 🚀"}</span>
-                      </Button>
                     ) : (
                       <Button
                         size="sm"
@@ -2190,7 +2236,7 @@ function OpportunityDetails() {
                         className="rounded-xl border-neon/50 text-neon font-bold text-xs h-10 px-2 hover:bg-neon hover:text-black flex items-center justify-center gap-1.5"
                       >
                         <Ticket className="size-3.5 shrink-0" />
-                        <span className="truncate">{item.slug === "quasar-5-international-hackathon-2027" ? "Team Details" : "View Pass"}</span>
+                        <span className="truncate">View Pass</span>
                       </Button>
                     )}
                   </div>

@@ -35,13 +35,12 @@ interface IdeaSubmissionModalProps {
   onSubmitted?: () => void;
 }
 
-const QUASAR_TRACKS = [
-  "Problem Statement 1",
-  "Problem Statement 2",
-  "Problem Statement 3",
-  "Problem Statement 4",
-  "Problem Statement 5",
-  "Open Track / General",
+export const QUASAR_PROBLEM_STATEMENTS = [
+  "FINTECH – AI-Powered Debt Collections Platform for Banks and NBFCs",
+  "WASTE MANAGEMENT – AI-Powered IoT-Enabled Smart Dustbin & Decentralized Organic Waste-to-Compost Platform",
+  "EDTECH – Agentic Placement Intelligence Platform",
+  "VIBRATION ENERGY HARVESTING – Vibration-Powered Supply for Low-Energy Truck Electronics",
+  "DESIGN & BRANDING – Unified Campus Brand Identity & Wayfinding System – Redesigning VPPCOE&VA",
 ];
 
 export function IdeaSubmissionModal({
@@ -60,14 +59,16 @@ export function IdeaSubmissionModal({
     ? registration.opportunitySlug === "quasar-5-international-hackathon-2027" ||
       Boolean(registration.eventName?.toLowerCase().includes("quasar"))
     : false;
-  const isSubmissionsOpen = !isQuasar || new Date() >= new Date("2026-12-01T00:00:00+05:30");
+  const isSubmissionsOpen = true; // Round 1 Submissions are now officially open
 
   const [projectTitle, setProjectTitle] = useState("");
-  const [track, setTrack] = useState(isGoa ? "Open Innovation" : isQuasar ? "Problem Statement 1" : "Open Innovation");
+  const [track, setTrack] = useState(isGoa ? "Open Innovation" : isQuasar ? (registration?.submission?.track || "") : "Open Innovation");
   const [summary, setSummary] = useState("");
   const [pptUrl, setPptUrl] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [isPublicConfirmed, setIsPublicConfirmed] = useState(false);
 
   // Load existing submission data when opened
   useEffect(() => {
@@ -75,13 +76,13 @@ export function IdeaSubmissionModal({
 
     if (registration.submission) {
       setProjectTitle(registration.submission.projectTitle || "");
-      setTrack(isGoa ? "Open Innovation" : (registration.submission.track || (isQuasar ? "Problem Statement 1" : "Open Innovation")));
+      setTrack(isGoa ? "Open Innovation" : (registration.submission.track || (isQuasar ? "" : "Open Innovation")));
       setSummary(registration.submission.summary || "");
       setPptUrl(registration.submission.pptUrl || "");
       setDemoUrl(registration.submission.demoUrl || "");
     } else {
       setProjectTitle(registration.projectIdea || "");
-      setTrack(isGoa ? "Open Innovation" : (isQuasar ? "Problem Statement 1" : "Open Innovation"));
+      setTrack(isGoa ? "Open Innovation" : "");
       setSummary("");
       setPptUrl("");
       setDemoUrl("");
@@ -97,11 +98,6 @@ export function IdeaSubmissionModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
-    if (isQuasar && !isSubmissionsOpen) {
-      toast.error("Quasar 5.0 PPT Submissions officially open on 1 December 2026!");
-      return;
-    }
-
     if (!isMinMembersMet) {
       toast.error("At least 2 team members are required to submit Round 1!");
       return;
@@ -115,6 +111,14 @@ export function IdeaSubmissionModal({
       toast.error("Please enter your Project / Idea Title.");
       return;
     }
+    if (isQuasar && !track) {
+      toast.error("Please select your chosen Problem Statement from the dropdown.");
+      return;
+    }
+    if (!trimmedSummary) {
+      toast.error("Please enter your solution summary.");
+      return;
+    }
     if (!trimmedPpt) {
       toast.error("Please provide your Google Drive, Canva, or Slides presentation link.");
       return;
@@ -123,6 +127,21 @@ export function IdeaSubmissionModal({
       toast.error("Invalid Link: You have entered your team join code/link instead of your presentation deck. Please enter your Google Drive, Canva, or Google Slides presentation link.");
       return;
     }
+
+    // Step 2: Open the verification confirmation dialog
+    setIsPublicConfirmed(false);
+    setShowConfirmModal(true);
+  };
+
+  const handleFinalSubmit = () => {
+    if (!isPublicConfirmed) {
+      toast.error("Please confirm that your presentation link is PUBLIC before submitting.");
+      return;
+    }
+
+    const trimmedTitle = projectTitle.trim();
+    const trimmedSummary = summary.trim();
+    const trimmedPpt = pptUrl.trim();
     const finalPptUrl = formatExternalUrl(trimmedPpt);
 
     try {
@@ -133,7 +152,7 @@ export function IdeaSubmissionModal({
         registration.id,
         {
           projectTitle: trimmedTitle,
-          track: isGoa ? "Open Innovation" : track,
+          track: isGoa ? "Open Innovation" : (track || "General Track"),
           summary: trimmedSummary,
           pptUrl: finalPptUrl,
           demoUrl: demoUrl.trim() ? formatExternalUrl(demoUrl.trim()) : undefined,
@@ -146,6 +165,7 @@ export function IdeaSubmissionModal({
           ? "Round 1 submission updated successfully!"
           : "🎉 Round 1 Idea Submission submitted successfully for your squad!"
       );
+      setShowConfirmModal(false);
       onSubmitted?.();
       onOpenChange(false);
     } catch (err: any) {
@@ -221,21 +241,13 @@ export function IdeaSubmissionModal({
           </div>
         )}
 
-        {/* Quasar Submissions Paused until Dec 1 & Official Template Banner */}
+        {/* Quasar Official Template & Live Status Banner */}
         {isQuasar && (
           <div className="rounded-xl border border-neon/40 bg-neon/10 p-3.5 text-xs text-foreground flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <Clock className="size-4 text-neon shrink-0" />
+              <Sparkles className="size-4 text-neon shrink-0" />
               <span>
-                {!isSubmissionsOpen ? (
-                  <>
-                    <strong className="text-neon">Submissions Open 1 Dec 2026:</strong> Slide portal will accept entries from 1 Dec. Prepare your deck using the official template!
-                  </>
-                ) : (
-                  <>
-                    <strong className="text-neon">Official PPT Format:</strong> Use the official Quasar 5.0 slide deck template.
-                  </>
-                )}
+                <strong className="text-neon">Round 1 Submissions Live:</strong> Select your problem statement and submit your slide deck below.
               </span>
             </div>
             <a
@@ -244,7 +256,7 @@ export function IdeaSubmissionModal({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 rounded-lg bg-neon px-3 py-1.5 text-[11px] font-black text-black hover:brightness-105 transition"
             >
-              Open Official PPT Format 📊 <ExternalLink className="size-3" />
+              Open Official PPT Template 📊 <ExternalLink className="size-3" />
             </a>
           </div>
         )}
@@ -331,23 +343,26 @@ export function IdeaSubmissionModal({
             </div>
           ) : isQuasar ? (
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                Problem Statement / Track <span className="text-neon">*</span>
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center justify-between">
+                <span>Select Your Problem Statement <span className="text-neon">*</span></span>
+                <span className="text-[10px] text-muted-foreground">Required</span>
               </label>
               <select
+                required
                 value={track}
                 onChange={(e) => setTrack(e.target.value)}
                 disabled={!isMinMembersMet}
                 className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-foreground outline-none focus:border-neon focus:ring-1 focus:ring-neon transition disabled:opacity-50"
               >
-                {QUASAR_TRACKS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
+                <option value="" disabled>-- Select Your Problem Statement --</option>
+                {QUASAR_PROBLEM_STATEMENTS.map((ps, idx) => (
+                  <option key={ps} value={ps}>
+                    {idx + 1}. {ps}
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-muted-foreground mt-1">
-                Select which Quasar 5.0 problem statement or open track your slide deck addresses.
+              <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+                Select the Problem Statement your team has chosen. Your PPT and Pitch Video submission must be based on the selected Problem Statement.
               </p>
             </div>
           ) : (
@@ -384,9 +399,38 @@ export function IdeaSubmissionModal({
 
           {/* 4. PPT Presentation Link */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-              Presentation / PPT Link (Google Drive / Canva / Slides) <span className="text-neon">*</span>
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {isQuasar
+                  ? "Upload your PowerPoint presentation (PPT) related to your chosen problem statement."
+                  : "Presentation / PPT Link (Google Drive / Canva / Slides)"}{" "}
+                <span className="text-neon">*</span>
+              </label>
+            </div>
+
+            {/* Official Quasar Template Mandatory Notice */}
+            {isQuasar && (
+              <div className="mb-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200 space-y-1.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-bold text-amber-300 flex items-center gap-1.5">
+                    <AlertCircle className="size-3.5 text-amber-400 shrink-0" />
+                    Mandatory Quasar 5.0 Presentation Format:
+                  </span>
+                  <a
+                    href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-black text-black bg-neon px-2.5 py-1 rounded-lg hover:brightness-105 transition shrink-0"
+                  >
+                    Open Quasar PPT Template 📊 ↗
+                  </a>
+                </div>
+                <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                  The presentation must strictly adhere to the format of the official sample presentation provided earlier with the given specific problem statement. Submissions not following this official template format will not be considered by the judges.
+                </p>
+              </div>
+            )}
+
             <div className="relative">
               <LinkIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <input
@@ -439,7 +483,7 @@ export function IdeaSubmissionModal({
           {/* 5. Optional Prototype / GitHub Link */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-              Prototype / GitHub / Demo Link <span className="text-[10px] lowercase text-muted-foreground">(Optional)</span>
+              Prototype / GitHub / Demo Video Link <span className="text-[10px] lowercase text-muted-foreground">(Optional)</span>
             </label>
             <div className="relative">
               <Github className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -466,19 +510,92 @@ export function IdeaSubmissionModal({
             </Button>
             <Button
               type="submit"
-              disabled={!isMinMembersMet || saving || (isQuasar && !isSubmissionsOpen)}
+              disabled={!isMinMembersMet || saving}
               className="rounded-xl bg-neon text-primary-foreground font-black text-xs sm:text-sm px-6 py-2.5 shadow-glow hover:brightness-105 disabled:opacity-50"
             >
               {saving
                 ? "Saving..."
-                : isQuasar && !isSubmissionsOpen
-                ? "Submissions Open 1 Dec 2026 🔒"
                 : isSubmitted
-                ? "Update Submission ✓"
-                : "Submit Round 1 Entry 🚀"}
+                ? "Proceed to Update ✓"
+                : "Proceed to Submit 🚀"}
             </Button>
           </div>
         </form>
+
+        {/* Public Link & Template Verification Dialog */}
+        <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
+          <DialogContent className="max-w-lg bg-card border-border p-5 sm:p-6 space-y-4">
+            <DialogHeader className="space-y-1.5 text-left">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 bg-amber-500/15 px-3 py-1 text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+                  <AlertCircle className="size-3.5 text-amber-400 shrink-0" />
+                  Critical Check Before Submitting
+                </span>
+              </div>
+              <DialogTitle className="text-lg sm:text-xl font-black text-foreground tracking-tight pt-1">
+                Have you uploaded your PPT &amp; Video to Drive and is it PUBLIC?
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
+                Many teams accidentally upload private or restricted Google Drive links. If judges cannot open your link, your squad cannot be evaluated.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-foreground">
+              <div className="flex items-start gap-2">
+                <span className="text-amber-400 font-bold shrink-0">1.</span>
+                <p className="leading-snug">
+                  <strong>Drive Sharing Access:</strong> In Google Drive, click <em>Share</em> &rarr; change <em>General access</em> from &quot;Restricted&quot; to <strong className="text-amber-300">&quot;Anyone with the link can view&quot;</strong>.
+                </p>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-amber-400 font-bold shrink-0">2.</span>
+                <p className="leading-snug">
+                  <strong>Test in Incognito Tab:</strong> Copy your link and open it in a <strong>Private / Incognito Window</strong> without signing in. If it asks you to sign in or request access, it is PRIVATE!
+                </p>
+              </div>
+              {isQuasar && (
+                <div className="flex items-start gap-2">
+                  <span className="text-amber-400 font-bold shrink-0">3.</span>
+                  <p className="leading-snug">
+                    <strong>Official Quasar Template Format:</strong> Ensure your PPT presentation adheres strictly to the official Quasar 5.0 slide deck template.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <label className="flex items-start gap-3 p-3.5 rounded-xl border-2 border-neon/50 bg-neon/10 cursor-pointer select-none hover:bg-neon/15 transition">
+              <input
+                type="checkbox"
+                required
+                checked={isPublicConfirmed}
+                onChange={(e) => setIsPublicConfirmed(e.target.checked)}
+                className="mt-0.5 size-4 rounded border-neon accent-neon cursor-pointer shrink-0"
+              />
+              <span className="text-xs font-semibold text-foreground leading-snug">
+                Yes, I have verified in an Incognito window that my PPT presentation and video link is set to <span className="text-neon font-bold">PUBLIC (&quot;Anyone with the link can view&quot;)</span> and created using the official template.
+              </span>
+            </label>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowConfirmModal(false)}
+                className="rounded-xl border-border text-xs"
+              >
+                Go Back &amp; Check Link
+              </Button>
+              <Button
+                type="button"
+                disabled={!isPublicConfirmed || saving}
+                onClick={handleFinalSubmit}
+                className="rounded-xl bg-neon text-black font-black text-xs px-5 py-2.5 shadow-glow hover:brightness-105 disabled:opacity-50"
+              >
+                {saving ? "Submitting..." : isSubmitted ? "Confirm & Update ✓" : "Confirm & Final Submit 🚀"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </DialogContent>
     </Dialog>
   );

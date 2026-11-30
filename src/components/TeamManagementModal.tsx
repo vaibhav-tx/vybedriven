@@ -916,21 +916,38 @@ export function TeamManagementModal({
                     <Sparkles className="size-4 text-neon shrink-0" />
                     <span className="text-xs font-bold text-foreground">Official Quasar 5.0 PPT Template</span>
                     <span className="rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
-                      ✓ Open to All
+                      ✓ Submissions Live
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Make a copy of the official slides to prepare your presentation deck. Submissions open on 1 Dec 2026.
+                    Your slide deck must adhere strictly to the official format. Submissions are now open for squads with 2+ members!
                   </p>
                 </div>
-                <a
-                  href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neon px-3.5 py-2 text-xs font-black text-black hover:brightness-105 shrink-0"
-                >
-                  Open PPT Format 📊 ↗
-                </a>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <a
+                    href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neon/40 text-neon px-3 py-2 text-xs font-bold hover:bg-neon hover:text-black shrink-0 transition"
+                  >
+                    Template 📊 ↗
+                  </a>
+                  {totalMembers >= 2 ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setIdeaModalOpen(true)}
+                      className="rounded-xl bg-neon text-black font-extrabold text-xs shadow-glow hover:brightness-110"
+                    >
+                      <Sparkles className="size-3.5 mr-1" />
+                      {registration.submission?.pptUrl ? "Edit PPT Deck" : "Submit PPT 🚀"}
+                    </Button>
+                  ) : (
+                    <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-lg">
+                      🔒 Add 1 more member to submit
+                    </span>
+                  )}
+                </div>
               </div>
             )}
           </div>
