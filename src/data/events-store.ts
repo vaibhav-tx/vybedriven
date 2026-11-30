@@ -728,28 +728,7 @@ export function mergeRemoteRegistrations(remoteRows: any[], targetSlug?: string)
 
 // Get all registrations for an opportunity (organizer view)
 export function getRegistrationsBySlug(slug: string): EventRegistration[] {
-  const all = getStoredRegistrations().filter((r) => r.opportunitySlug === slug);
-  // Deduplicate by leader email: if a participant re-registers after deleting/abandoning a team,
-  // only keep their latest active registration
-  const seenByEmail = new Map<string, EventRegistration>();
-  for (const r of all) {
-    const emailKey = r.email?.trim().toLowerCase();
-    if (!emailKey) {
-      seenByEmail.set(r.id, r);
-      continue;
-    }
-    const existing = seenByEmail.get(emailKey);
-    if (!existing) {
-      seenByEmail.set(emailKey, r);
-    } else {
-      const existingTime = new Date(existing.createdAt || 0).getTime();
-      const newTime = new Date(r.createdAt || 0).getTime();
-      if (newTime > existingTime) {
-        seenByEmail.set(emailKey, r);
-      }
-    }
-  }
-  return Array.from(seenByEmail.values());
+  return getStoredRegistrations().filter((r) => r.opportunitySlug === slug);
 }
 
 // Get count of registrations for an opportunity
