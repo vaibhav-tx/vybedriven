@@ -1560,6 +1560,7 @@ export function exportRegistrationsToCSV(
     "Ref Code",
     "Total Team Members",
     "Round 1 (PPT) Status",
+    "Submission Date & Time",
     "Project Title",
     "Domain / Track",
     "PPT Presentation Link",
@@ -1570,6 +1571,26 @@ export function exportRegistrationsToCSV(
   const escapeCSV = (str?: string | null) => {
     if (!str) return '""';
     return `"${String(str).replace(/"/g, '""')}"`;
+  };
+
+  const formatSubmissionDateTime = (iso?: string | null) => {
+    if (!iso) return "-";
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "-";
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      let hours = d.getHours();
+      const minutes = String(d.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const strHours = String(hours).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd} ${strHours}:${minutes} ${ampm}`;
+    } catch {
+      return "-";
+    }
   };
 
   const rows: string[][] = [];
@@ -1590,6 +1611,9 @@ export function exportRegistrationsToCSV(
     const teamId = r.teamCode || r.id;
     const teamName = r.teamName || (r.teamType === "solo" ? "Solo Builder" : `${r.fullName}'s Squad`);
     const regDate = r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : "-";
+    const submissionDateTime = r.submission?.pptUrl
+      ? formatSubmissionDateTime(r.submission.submittedAt || r.submission.updatedAt || r.updatedAt)
+      : "-";
 
     // 1. Team Leader Row
     rows.push([
@@ -1611,6 +1635,7 @@ export function exportRegistrationsToCSV(
       escapeCSV(teamId),
       escapeCSV(String(totalMembers)),
       escapeCSV(r.submission?.pptUrl ? "Submitted" : "Pending"),
+      escapeCSV(submissionDateTime),
       escapeCSV(r.submission?.projectTitle || r.projectIdea || "-"),
       escapeCSV(r.submission?.track || "-"),
       escapeCSV(r.submission?.pptUrl || "-"),
@@ -1644,6 +1669,7 @@ export function exportRegistrationsToCSV(
         escapeCSV(teamId),
         escapeCSV(String(totalMembers)),
         escapeCSV(r.submission?.pptUrl ? "Submitted" : "Pending"),
+        escapeCSV(submissionDateTime),
         escapeCSV(r.submission?.projectTitle || r.projectIdea || "-"),
         escapeCSV(r.submission?.track || "-"),
         escapeCSV(r.submission?.pptUrl || "-"),

@@ -869,6 +869,11 @@ function ManageEventsPage() {
                                           <div className="text-[10px] text-muted-foreground truncate max-w-[180px]">
                                             {applicant.submission.track}
                                           </div>
+                                          {applicant.submission.submittedAt && (
+                                            <div className="text-[10px] text-emerald-400/90 font-mono">
+                                              🕒 {new Date(applicant.submission.submittedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                                            </div>
+                                          )}
                                           <div className="flex items-center gap-2 pt-0.5 flex-wrap">
                                             <button
                                               type="button"
@@ -902,6 +907,11 @@ function ManageEventsPage() {
                                           <div className="text-[10px] text-muted-foreground truncate max-w-[180px]">
                                             {applicant.submission.track}
                                           </div>
+                                          {applicant.submission.submittedAt && (
+                                            <div className="text-[10px] text-emerald-400/90 font-mono">
+                                              🕒 {new Date(applicant.submission.submittedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                                            </div>
+                                          )}
                                           <div className="flex items-center gap-2 pt-0.5">
                                             <a
                                               href={formatExternalUrl(applicant.submission.pptUrl)}

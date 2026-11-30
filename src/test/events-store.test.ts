@@ -392,6 +392,7 @@ describe("Events Store & Vybe Driven Host Hub", () => {
       // Header + 1 leader row + 1 teammate row = 3 lines
       expect(lines.length).toBe(3);
       expect(lines[0]).toContain("Team ID,Team Name,Candidate Role,Candidate Name,Candidate Email");
+      expect(lines[0]).toContain("Submission Date & Time");
       expect(lines[1]).toContain('"Team Lead"');
       expect(lines[1]).toContain('"Team Captain"');
       expect(lines[1]).toContain('"captain@example.com"');
