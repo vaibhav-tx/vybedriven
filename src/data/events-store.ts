@@ -1437,6 +1437,64 @@ export function saveIdeaSubmission(
   return updated;
 }
 
+// Delete / reset Round 1 Idea Submission (allows fresh re-submission from scratch)
+export function deleteIdeaSubmission(registrationId: string): EventRegistration {
+  const list = getStoredRegistrations();
+  const index = list.findIndex(
+    (r) => r.id === registrationId || r.teamCode === registrationId
+  );
+  if (index === -1) {
+    throw new Error("Registration squad not found.");
+  }
+
+  const current = list[index];
+  const updated: EventRegistration = {
+    ...current,
+    submission: undefined,
+    projectIdea: undefined,
+    updatedAt: new Date().toISOString(),
+  };
+
+  list[index] = updated;
+
+  if (typeof window !== "undefined") {
+    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
+    notifyStoreChange();
+
+    // Persist to Cloudflare D1
+    const currentTeammates = Array.isArray(updated.teammates)
+      ? updated.teammates
+      : typeof (updated as any).teammates === "string"
+      ? (() => {
+          try {
+            return JSON.parse((updated as any).teammates);
+          } catch {
+            return [];
+          }
+        })()
+      : [];
+
+    const teamSummary =
+      currentTeammates.length > 0
+        ? currentTeammates.map((t: any) => `${t.name} (${t.email})`).join(", ")
+        : "";
+    const payload = JSON.stringify({
+      summary: teamSummary,
+      submission: null,
+    });
+
+    d1Query("UPDATE registrations SET team_members = ?, updated_at = ? WHERE id = ?", [
+      payload,
+      new Date().toISOString(),
+      updated.id,
+    ]).catch((err) => {
+      console.warn("[Database Sync] D1 submission delete notice:", err);
+    });
+  }
+
+  return updated;
+}
+
 // Check if user is registered for an opportunity (supports Leader & Verified Teammates)
 export function isUserRegistered(slug: string, userIdOrEmail?: string): boolean {
   if (!userIdOrEmail) return false;

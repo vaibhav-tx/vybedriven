@@ -118,9 +118,8 @@ function FormattedOverview({ overview }: { overview: string }) {
     <div className="space-y-4 max-w-3xl">
       <div className="relative">
         <div
-          className={`space-y-5 text-sm sm:text-base leading-relaxed text-muted-foreground transition-all duration-300 ${
-            !expanded ? "max-h-[300px] overflow-hidden" : ""
-          }`}
+          className={`space-y-5 text-sm sm:text-base leading-relaxed text-muted-foreground transition-all duration-300 ${!expanded ? "max-h-[300px] overflow-hidden" : ""
+            }`}
         >
           {sections.map((sec, idx) => {
             const lines = sec.trim().split("\n");
@@ -285,7 +284,7 @@ function EventAuthGateDialog({
       try {
         localStorage.setItem("hd-auth-next", targetUrl);
         sessionStorage.setItem("hd-auth-next", targetUrl);
-      } catch {}
+      } catch { }
 
       const redirectTo = `${window.location.origin}/auth?next=${encodeURIComponent(targetUrl)}`;
       const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
@@ -589,7 +588,7 @@ function OpportunityDetails() {
     if (!user && typeof window !== "undefined") {
       try {
         localStorage.removeItem("hd_guest_email");
-      } catch {}
+      } catch { }
     }
   }, [user]);
 
@@ -632,14 +631,14 @@ function OpportunityDetails() {
     const tm = Array.isArray(userRegRecord.teammates)
       ? userRegRecord.teammates
       : typeof (userRegRecord as any).teammates === "string"
-      ? (() => {
+        ? (() => {
           try {
             return JSON.parse((userRegRecord as any).teammates);
           } catch {
             return [];
           }
         })()
-      : [];
+        : [];
     return 1 + tm.length;
   }, [userRegRecord]);
 
@@ -824,8 +823,8 @@ function OpportunityDetails() {
       item.format === "Online"
         ? "https://schema.org/OnlineEventAttendanceMode"
         : item.format === "Hybrid"
-        ? "https://schema.org/MixedEventAttendanceMode"
-        : "https://schema.org/OfflineEventAttendanceMode",
+          ? "https://schema.org/MixedEventAttendanceMode"
+          : "https://schema.org/OfflineEventAttendanceMode",
     "eventStatus":
       item.status === "Event full" || item.status === "Sold out"
         ? "https://schema.org/EventMovedOnline"
@@ -1038,8 +1037,8 @@ function OpportunityDetails() {
                   item.slug === "quasar-5-international-hackathon-2027"
                     ? "/events/quasar-5-poster-full.jpg"
                     : item.slug === "supernova-2026-quantumhack"
-                    ? "/events/supernova-quantumhack-poster.jpg"
-                    : item.image
+                      ? "/events/supernova-quantumhack-poster.jpg"
+                      : item.image
                 }
                 alt={item.title}
                 className="w-full h-auto max-h-[380px] object-contain rounded-2xl"
@@ -1062,7 +1061,7 @@ function OpportunityDetails() {
                     type="button"
                     onClick={() => {
                       if (navigator.share) {
-                        navigator.share({ title: item.title, url: window.location.href }).catch(() => {});
+                        navigator.share({ title: item.title, url: window.location.href }).catch(() => { });
                       } else {
                         navigator.clipboard.writeText(window.location.href);
                         toast.success("Event link copied to clipboard!");
@@ -1140,8 +1139,8 @@ function OpportunityDetails() {
                     {item.slug === "quasar-5-international-hackathon-2027"
                       ? "1000+"
                       : regCount > 0
-                      ? `${regCount} registered`
-                      : "1000+"}
+                        ? `${regCount} registered`
+                        : "1000+"}
                   </span>
                 </div>
               </div>
@@ -1754,12 +1753,12 @@ function OpportunityDetails() {
                   {item.status === "Past event"
                     ? "Event Concluded"
                     : item.status === "Sold out"
-                    ? "Sold out"
-                    : item.status === "Event full"
-                    ? "Event full"
-                    : item.status === "Approval required"
-                    ? "Approval required"
-                    : "Registrations open"}
+                      ? "Sold out"
+                      : item.status === "Event full"
+                        ? "Event full"
+                        : item.status === "Approval required"
+                          ? "Approval required"
+                          : "Registrations open"}
                 </h2>
 
                 <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm leading-relaxed text-muted-foreground">
@@ -2181,8 +2180,8 @@ function OpportunityDetails() {
                   {item.slug === "quasar-5-international-hackathon-2027"
                     ? "1 Month Left"
                     : item.slug === "goa-buildathon-2027"
-                    ? "2,000+ Joined"
-                    : "Registration Open"}
+                      ? "2,000+ Joined"
+                      : "Registration Open"}
                 </span>
               </div>
             </div>

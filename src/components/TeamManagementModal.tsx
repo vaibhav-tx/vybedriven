@@ -101,14 +101,14 @@ export function TeamManagementModal({
       const initTeammates = Array.isArray(registration.teammates)
         ? registration.teammates
         : typeof (registration as any).teammates === "string"
-        ? (() => {
+          ? (() => {
             try {
               return JSON.parse((registration as any).teammates);
             } catch {
               return [];
             }
           })()
-        : [];
+          : [];
       setTeammates(
         (Array.isArray(initTeammates) ? initTeammates : []).map((t) => ({
           ...t,
@@ -148,9 +148,9 @@ export function TeamManagementModal({
                 }
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [registration, open]);
 
@@ -159,24 +159,24 @@ export function TeamManagementModal({
   const opportunity = findOpportunity(registration.opportunitySlug);
   const isLeader = Boolean(
     user &&
-      ((user.id && registration.userId === user.id) ||
-        (user.email && registration.email.toLowerCase() === user.email.toLowerCase()))
+    ((user.id && registration.userId === user.id) ||
+      (user.email && registration.email.toLowerCase() === user.email.toLowerCase()))
   );
 
   const isEventClosed = Boolean(
     opportunity &&
-      (opportunity.status === "Event full" || opportunity.status === "Sold out")
+    (opportunity.status === "Event full" || opportunity.status === "Sold out")
   );
 
   const isTeammate = Boolean(
     user?.email &&
-      registration.teammates?.some(
-        (t) =>
-          typeof t === "object" &&
-          t &&
-          typeof t.email === "string" &&
-          t.email.toLowerCase() === user.email!.toLowerCase()
-      )
+    registration.teammates?.some(
+      (t) =>
+        typeof t === "object" &&
+        t &&
+        typeof t.email === "string" &&
+        t.email.toLowerCase() === user.email!.toLowerCase()
+    )
   );
 
   const isQuasar = registration.opportunitySlug === "quasar-5-international-hackathon-2027" || Boolean(registration.eventName?.includes("Quasar"));
@@ -377,7 +377,7 @@ export function TeamManagementModal({
           const raw = freshRows[0].teammates;
           if (Array.isArray(raw)) latestCloudTeammates = raw;
           else if (typeof raw === "string" && raw.trim()) {
-            try { latestCloudTeammates = JSON.parse(raw); } catch {}
+            try { latestCloudTeammates = JSON.parse(raw); } catch { }
           }
         }
       } catch (err) {
@@ -664,20 +664,18 @@ export function TeamManagementModal({
               return (
                 <div
                   key={index}
-                  className={`rounded-2xl border p-4 transition shadow-sm ${
-                    isVerified
+                  className={`rounded-2xl border p-4 transition shadow-sm ${isVerified
                       ? "border-emerald-500/40 bg-emerald-950/20"
                       : "border-amber-500/40 bg-amber-950/20"
-                  }`}
+                    }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5">
                       <span
-                        className={`grid size-11 place-items-center rounded-xl font-extrabold text-lg border shrink-0 ${
-                          isVerified
+                        className={`grid size-11 place-items-center rounded-xl font-extrabold text-lg border shrink-0 ${isVerified
                             ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
                             : "bg-amber-500/20 text-amber-400 border-amber-500/40"
-                        }`}
+                          }`}
                       >
                         {(member.name || "M").charAt(0).toUpperCase()}
                       </span>

@@ -18,9 +18,12 @@ import {
   Link as LinkIcon,
   Github,
   Users,
+  Trash2,
+  Edit3,
 } from "lucide-react";
 import {
   saveIdeaSubmission,
+  deleteIdeaSubmission,
   type EventRegistration,
   type IdeaSubmission,
 } from "@/data/events-store";
@@ -69,24 +72,30 @@ export function IdeaSubmissionModal({
   const [saving, setSaving] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isPublicConfirmed, setIsPublicConfirmed] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Load existing submission data when opened
   useEffect(() => {
     if (!open || !registration) return;
 
-    if (registration.submission) {
+    if (registration.submission && registration.submission.pptUrl) {
       setProjectTitle(registration.submission.projectTitle || "");
       setTrack(isGoa ? "Open Innovation" : (registration.submission.track || (isQuasar ? "" : "Open Innovation")));
       setSummary(registration.submission.summary || "");
       setPptUrl(registration.submission.pptUrl || "");
       setDemoUrl(registration.submission.demoUrl || "");
+      setIsEditing(false); // View submitted details
     } else {
       setProjectTitle(registration.projectIdea || "");
       setTrack(isGoa ? "Open Innovation" : "");
       setSummary("");
       setPptUrl("");
       setDemoUrl("");
+      setIsEditing(true); // Open form to submit
     }
+    setShowDeleteConfirm(false);
   }, [open, registration?.id, registration?.submission, isGoa, isQuasar]);
 
   if (!registration) return null;
@@ -94,6 +103,28 @@ export function IdeaSubmissionModal({
   const totalMembers = 1 + (registration.teammates?.length || 0);
   const isMinMembersMet = totalMembers >= 2;
   const isSubmitted = Boolean(registration.submission?.pptUrl);
+
+  const handleDeleteSubmission = () => {
+    if (!registration) return;
+    try {
+      setDeleting(true);
+      deleteIdeaSubmission(registration.id);
+      registration.submission = undefined;
+      setProjectTitle("");
+      setTrack(isGoa ? "Open Innovation" : "");
+      setSummary("");
+      setPptUrl("");
+      setDemoUrl("");
+      setIsEditing(true);
+      setShowDeleteConfirm(false);
+      toast.success("Round 1 submission deleted. You can now submit fresh from scratch.");
+      onSubmitted?.();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to delete submission.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -166,6 +197,7 @@ export function IdeaSubmissionModal({
           : "🎉 Round 1 Idea Submission submitted successfully for your squad!"
       );
       setShowConfirmModal(false);
+      setIsEditing(false);
       onSubmitted?.();
       onOpenChange(false);
     } catch (err: any) {
@@ -261,30 +293,185 @@ export function IdeaSubmissionModal({
           </div>
         )}
 
-        {/* Existing Submission Notice */}
-        {isSubmitted && (
-          <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-xs text-emerald-300 flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
-              <span>
-                <strong>Submission Received!</strong> Last updated by{" "}
-                <span className="underline">{registration.submission?.submittedBy || "Team"}</span>
-              </span>
-            </div>
-            {registration.submission?.pptUrl && (
-              <a
-                href={formatExternalUrl(registration.submission.pptUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30 transition"
-              >
-                Open Submitted Slides <ExternalLink className="size-3" />
-              </a>
-            )}
-          </div>
-        )}
+        {/* 1. Submitted Entry Summary View (Shown by default when submission exists) */}
+        {isSubmitted && !isEditing ? (
+          <div className="mt-3 space-y-4">
+            <div className="rounded-2xl border-2 border-emerald-500/50 bg-gradient-to-br from-emerald-950/40 via-[#06150b] to-black p-4 sm:p-5 shadow-glow-soft space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-500/30 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="size-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                    <CheckCircle2 className="size-5" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm sm:text-base font-extrabold text-foreground">
+                      Round 1 Entry Submitted &amp; Verified
+                    </h4>
+                    <p className="text-[11px] text-muted-foreground">
+                      Submitted by <span className="text-emerald-400 font-semibold">{registration.submission?.submittedBy || "Team"}</span>
+                    </p>
+                  </div>
+                </div>
 
-        <form onSubmit={handleSubmit} className="mt-3 space-y-4">
+                {registration.submission?.submittedAt && (
+                  <span className="text-[11px] font-mono text-muted-foreground self-start sm:self-auto bg-black/60 px-2.5 py-1 rounded-lg border border-border">
+                    {new Date(registration.submission.submittedAt).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                )}
+              </div>
+
+              {/* Submitted Content Display */}
+              <div className="space-y-3 text-xs">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                    Project / Idea Title:
+                  </span>
+                  <p className="text-sm sm:text-base font-bold text-foreground">
+                    {registration.submission?.projectTitle || projectTitle || "Untitled Project"}
+                  </p>
+                </div>
+
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                    Chosen Problem Statement / Track:
+                  </span>
+                  <div className="rounded-xl border border-neon/30 bg-black/70 p-3 text-neon font-semibold text-xs leading-snug">
+                    {registration.submission?.track || track || "General Track"}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-0.5">
+                    Solution Summary:
+                  </span>
+                  <p className="rounded-xl border border-border bg-surface/80 p-3 text-foreground leading-relaxed">
+                    {registration.submission?.summary || summary || "No summary provided."}
+                  </p>
+                </div>
+
+                {/* Presentation Deck & Demo Links */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  {registration.submission?.pptUrl && (
+                    <a
+                      href={formatExternalUrl(registration.submission.pptUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-xl bg-neon px-4 py-2.5 text-xs font-black text-black shadow-glow hover:brightness-105 transition"
+                    >
+                      <FileText className="size-4 shrink-0" />
+                      <span>Open Submitted Presentation 📊 ↗</span>
+                    </a>
+                  )}
+
+                  {registration.submission?.demoUrl ? (
+                    <a
+                      href={formatExternalUrl(registration.submission.demoUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-bold text-foreground hover:border-neon hover:text-neon transition"
+                    >
+                      <ExternalLink className="size-4 shrink-0" />
+                      <span>Open Demo Video / Repo ↗</span>
+                    </a>
+                  ) : (
+                    <div className="flex items-center justify-center rounded-xl border border-border/50 bg-surface/30 px-3.5 py-2.5 text-xs text-muted-foreground">
+                      No video link provided
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Delete Confirmation Box */}
+            {showDeleteConfirm && (
+              <div className="rounded-xl border-2 border-red-500/50 bg-red-950/40 p-4 space-y-3 text-xs">
+                <div className="flex items-center gap-2 font-bold text-red-200">
+                  <AlertCircle className="size-4 text-red-400 shrink-0" />
+                  <span>Delete Round 1 Submission?</span>
+                </div>
+                <p className="text-red-200/90 leading-relaxed">
+                  Are you sure you want to delete this submission? All submitted details and presentation link will be removed. Your squad will have to submit fresh from the beginning before the deadline.
+                </p>
+                <div className="flex items-center gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowDeleteConfirm(false)}
+                    className="rounded-xl text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={deleting}
+                    onClick={handleDeleteSubmission}
+                    className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4"
+                  >
+                    {deleting ? "Deleting..." : "Yes, Delete & Start Fresh"}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Actions for Submitted View */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-border">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="rounded-xl border-border text-xs"
+              >
+                Close
+              </Button>
+
+              <div className="flex items-center gap-2">
+                {!showDeleteConfirm && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="rounded-xl border-red-500/40 text-red-400 hover:bg-red-500/15 hover:text-red-300 text-xs"
+                  >
+                    <Trash2 className="size-3.5 mr-1" />
+                    Delete Submission
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="rounded-xl bg-neon text-black font-extrabold text-xs px-4 shadow-glow hover:brightness-105"
+                >
+                  <Edit3 className="size-3.5 mr-1" />
+                  Edit Submission
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* 2. Submission Form (Shown when not yet submitted OR when editing) */
+          <form onSubmit={handleSubmit} className="mt-3 space-y-4">
+            {isSubmitted && isEditing && (
+              <div className="rounded-xl border border-neon/40 bg-neon/10 p-3 flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-foreground flex items-center gap-1.5">
+                  <Edit3 className="size-3.5 text-neon shrink-0" />
+                  Editing your submitted entry. Make changes below and click proceed to update.
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setIsEditing(false)}
+                  className="h-7 text-xs text-muted-foreground hover:text-foreground shrink-0"
+                >
+                  Cancel Edit
+                </Button>
+              </div>
+            )}
           {/* 1. Project Title */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
@@ -521,6 +708,7 @@ export function IdeaSubmissionModal({
             </Button>
           </div>
         </form>
+      )}
 
         {/* Public Link & Template Verification Dialog */}
         <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
