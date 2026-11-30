@@ -113,6 +113,7 @@ function ManageEventsPage() {
     userEmail && QUASAR_ORGANIZER_EMAILS.includes(userEmail)
   );
   const isDedicatedOrganizer = isGoaOrganizer || isQuasarOrganizer || isAdmin;
+  const canDeleteSquad = userEmail === "pandeysatyam2030@gmail.com";
 
   const defaultSlug = search.slug || (
     isQuasarOrganizer
@@ -193,6 +194,10 @@ function ManageEventsPage() {
   };
 
   const handleOrganizerDeleteSquad = async (reg: EventRegistration) => {
+    if (!canDeleteSquad) {
+      toast.error("Unauthorized: Only pandeysatyam2030@gmail.com can delete squads.");
+      return;
+    }
     const teamTitle = reg.teamName || reg.fullName;
     const teamCode = reg.teamCode || reg.id;
     if (!window.confirm(`Are you sure you want to permanently delete squad "${teamTitle}" (${teamCode})? This cannot be undone.`)) {
@@ -970,14 +975,16 @@ function ManageEventsPage() {
                                   year: "numeric",
                                 })}
                               </span>
-                              <button
-                                type="button"
-                                onClick={() => handleOrganizerDeleteSquad(applicant)}
-                                className="rounded p-1 text-muted-foreground hover:bg-red-950/40 hover:text-red-400 transition"
-                                title="Delete squad record"
-                              >
-                                <Trash2 className="size-3.5" />
-                              </button>
+                              {canDeleteSquad && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOrganizerDeleteSquad(applicant)}
+                                  className="rounded p-1 text-muted-foreground hover:bg-red-950/40 hover:text-red-400 transition"
+                                  title="Delete squad record"
+                                >
+                                  <Trash2 className="size-3.5" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
