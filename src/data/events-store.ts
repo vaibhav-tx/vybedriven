@@ -1587,7 +1587,21 @@ export function exportRegistrationsToCSV(
       hours = hours % 12;
       hours = hours ? hours : 12;
       const strHours = String(hours).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd} ${strHours}:${minutes} ${ampm}`;
+      return `${yyyy}-${mm}-${dd} ${strHours}:${minutes} ${ampm} IST`;
+    } catch {
+      return "-";
+    }
+  };
+
+  const formatRegDate = (iso?: string | null) => {
+    if (!iso) return "-";
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "-";
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd} IST`;
     } catch {
       return "-";
     }
@@ -1610,7 +1624,7 @@ export function exportRegistrationsToCSV(
     const completionStatus = totalMembers >= 2 ? "Complete" : "Incomplete";
     const teamId = r.teamCode || r.id;
     const teamName = r.teamName || (r.teamType === "solo" ? "Solo Builder" : `${r.fullName}'s Squad`);
-    const regDate = r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : "-";
+    const regDate = r.createdAt ? formatRegDate(r.createdAt) : "-";
     const submissionDateTime = r.submission?.pptUrl
       ? formatSubmissionDateTime(r.submission.submittedAt || r.submission.updatedAt || r.updatedAt)
       : "-";
@@ -1647,7 +1661,7 @@ export function exportRegistrationsToCSV(
     teammateList.forEach((tm) => {
       if (!tm || (!tm.name && !tm.email)) return;
       const tmDate = tm.confirmedAt
-        ? new Date(tm.confirmedAt).toISOString().slice(0, 10)
+        ? formatRegDate(tm.confirmedAt)
         : regDate;
 
       rows.push([
