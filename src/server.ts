@@ -71,11 +71,37 @@ export default {
           );
 
           const data = (await cfRes.json()) as any;
+          const d1Result = data?.result?.[0];
+          const hasError =
+            !cfRes.ok ||
+            data?.success === false ||
+            d1Result?.success === false;
+
+          if (hasError) {
+            const errMsg =
+              data?.errors?.[0]?.message ||
+              d1Result?.error ||
+              data?.error ||
+              `D1 query failed (${cfRes.status})`;
+            console.error("[D1 Proxy Error]", cfRes.status, errMsg, { sql });
+            return new Response(
+              JSON.stringify({
+                success: false,
+                error: errMsg,
+                results: [],
+              }),
+              {
+                status: cfRes.ok ? 500 : cfRes.status,
+                headers: { "Content-Type": "application/json" },
+              },
+            );
+          }
+
           return new Response(
             JSON.stringify({
               success: true,
-              results: data.result?.[0]?.results || [],
-              meta: data.result?.[0]?.meta || {},
+              results: d1Result?.results || [],
+              meta: d1Result?.meta || {},
             }),
             {
               status: 200,

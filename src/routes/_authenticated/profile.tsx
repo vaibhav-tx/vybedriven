@@ -107,17 +107,15 @@ function ProfilePage() {
     // Sync only this user's cloud registrations from Cloudflare D1
     const userEmail = user.email?.trim().toLowerCase();
     const userId = user.id?.trim();
-    const fields =
-      "id, opportunity_slug, opportunity_title, user_id, full_name, email, phone, college_or_company, team_type, team_name, team_size, teammates, submission, status, created_at";
 
-    let sql = `SELECT ${fields} FROM registrations WHERE status != 'deleted' AND status != 'Archived'`;
+    let sql = `SELECT * FROM registrations WHERE status != 'deleted' AND status != 'Archived'`;
     const params: any[] = [];
     if (userId && userEmail) {
-      sql += ` AND (user_id = ? OR LOWER(email) = ? OR teammates LIKE ?)`;
-      params.push(userId, userEmail, `%"${userEmail}"%`);
+      sql += ` AND (user_id = ? OR LOWER(email) = ? OR LOWER(teammates) LIKE ?)`;
+      params.push(userId, userEmail, `%${userEmail}%`);
     } else if (userEmail) {
-      sql += ` AND (LOWER(email) = ? OR teammates LIKE ?)`;
-      params.push(userEmail, `%"${userEmail}"%`);
+      sql += ` AND (LOWER(email) = ? OR LOWER(teammates) LIKE ?)`;
+      params.push(userEmail, `%${userEmail}%`);
     } else if (userId) {
       sql += ` AND user_id = ?`;
       params.push(userId);
@@ -126,10 +124,12 @@ function ProfilePage() {
 
     import("@/integrations/d1/client")
       .then(({ d1Query }) => {
-        d1Query(sql, params)
+        d1Query(sql, params, { throwOnError: true })
           .then((rows) => {
-            if (!rows || !Array.isArray(rows) || rows.length === 0) return;
-            mergeRemoteRegistrations(rows);
+            if (!Array.isArray(rows)) return;
+            if (rows.length > 0) {
+              mergeRemoteRegistrations(rows);
+            }
             setSyncTick((t) => t + 1);
             try {
               if (typeof window !== "undefined") sessionStorage.setItem(syncCacheKey, "1");
@@ -795,6 +795,10 @@ function ProfilePage() {
           open={Boolean(managingTeamReg)}
           onOpenChange={(open) => !open && setManagingTeamReg(null)}
           onUpdated={() => {
+            setManagingTeamReg(null);
+            setSyncTick((t) => t + 1);
+          }}
+          onDeleted={() => {
             setManagingTeamReg(null);
             setSyncTick((t) => t + 1);
           }}

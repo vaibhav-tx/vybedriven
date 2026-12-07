@@ -2379,10 +2379,10 @@ function OpportunityDetails() {
         open={teamModalOpen}
         onOpenChange={setTeamModalOpen}
         onUpdated={() => {
-          refreshUserRegistrationFromD1(item.slug, user?.id, user?.email);
+          refreshUserRegistrationFromD1(item.slug, user?.id, user?.email, { force: true });
         }}
         onDeleted={() => {
-          refreshUserRegistrationFromD1(item.slug, user?.id, user?.email);
+          refreshUserRegistrationFromD1(item.slug, user?.id, user?.email, { force: true });
         }}
       />
 

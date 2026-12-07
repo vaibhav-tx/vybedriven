@@ -7,7 +7,7 @@ import aiAtWorkPoster from "@/assets/events/ai-at-work.png.asset.json";
 import durableDevOpsPoster from "@/assets/events/durable-devops-tech-meetup.png.asset.json";
 import elevatePoster from "@/assets/events/elevate-1-0-2026.png.asset.json";
 import { useEffect, useState } from "react";
-import { d1Db, d1Query } from "@/integrations/d1/client";
+import { d1Db, d1Query, clearD1QueryCache } from "@/integrations/d1/client";
 
 export const PRESET_EVENT_BANNERS = [
   { id: "quasar", title: "Quasar 5.0 (VPPCOE & VA)", image: "/events/quasar-5-banner.jpg" },
@@ -849,6 +849,76 @@ export function updateTeamRoster(
   return updated;
 }
 
+function parseTeammatesList(raw: unknown): TeammateDetail[] {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw === "string" && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function extractSubmissionFromRawTeamMembers(
+  rawTeamMembers: unknown,
+  fallbackSubmission?: IdeaSubmission
+): IdeaSubmission | undefined {
+  if (fallbackSubmission) return fallbackSubmission;
+  if (typeof rawTeamMembers !== "string") return undefined;
+  try {
+    if (rawTeamMembers.startsWith("SUBMISSION::")) {
+      return JSON.parse(rawTeamMembers.slice(12));
+    }
+    if (rawTeamMembers.startsWith("{")) {
+      const parsed = JSON.parse(rawTeamMembers);
+      if (parsed?.submission) return parsed.submission;
+    }
+  } catch {}
+  return undefined;
+}
+
+function buildD1TeamMembersPayload(
+  teamSummary: string,
+  submission?: IdeaSubmission
+): string | null {
+  if (submission) {
+    return JSON.stringify({
+      summary: teamSummary,
+      submission,
+    });
+  }
+  return teamSummary || null;
+}
+
+function invalidateSyncCaches(slug?: string, userId?: string | null) {
+  clearD1QueryCache();
+  if (slug) {
+    for (const key of Array.from(lastRefreshTimes.keys())) {
+      if (key.startsWith(`${slug}::`)) {
+        lastRefreshTimes.delete(key);
+      }
+    }
+  } else {
+    lastRefreshTimes.clear();
+  }
+  if (typeof window !== "undefined") {
+    try {
+      if (userId) {
+        sessionStorage.removeItem(`sb_regs_synced_${userId}`);
+      }
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith("sb_regs_synced_")) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch {}
+  }
+}
+
 // Remove a teammate from the squad (Team Leader or Platform Admin only)
 export async function removeTeammateFromTeam(
   registrationId: string,
@@ -875,20 +945,30 @@ export async function removeTeammateFromTeam(
     throw new Error("Only the Team Leader or Administrator can remove teammates from the squad.");
   }
 
-  const targetEmail = teammateEmail.trim().toLowerCase();
-  const existingTeammates: TeammateDetail[] = Array.isArray(current.teammates)
-    ? current.teammates
-    : typeof (current as any).teammates === "string"
-    ? (() => {
-        try {
-          return JSON.parse((current as any).teammates);
-        } catch {
-          return [];
+  // Fetch latest cloud state first so concurrent member joins are preserved
+  let baseTeammates = parseTeammatesList(current.teammates);
+  let submissionToPreserve = current.submission;
+  if (typeof window !== "undefined") {
+    try {
+      const latestRows = await d1Query(
+        "SELECT teammates, team_members FROM registrations WHERE id = ? LIMIT 1",
+        [current.id]
+      );
+      if (latestRows && latestRows.length > 0) {
+        const remote = latestRows[0];
+        if (remote.teammates !== undefined) {
+          baseTeammates = parseTeammatesList(remote.teammates);
         }
-      })()
-    : [];
+        submissionToPreserve = extractSubmissionFromRawTeamMembers(
+          remote.team_members,
+          submissionToPreserve
+        );
+      }
+    } catch {}
+  }
 
-  const updatedTeammates = existingTeammates.filter(
+  const targetEmail = teammateEmail.trim().toLowerCase();
+  const updatedTeammates = baseTeammates.filter(
     (t) => typeof t === "object" && t && typeof t.email === "string" && t.email.trim().toLowerCase() !== targetEmail
   );
 
@@ -901,28 +981,33 @@ export async function removeTeammateFromTeam(
     teammates: updatedTeammates,
     teamMembers: teamSummary || undefined,
     teamSize: `${1 + updatedTeammates.length} members`,
+    submission: submissionToPreserve,
     updatedAt: new Date().toISOString(),
   };
 
-  list[index] = updated;
-
+  // Cloudflare D1 persistence first (throws if D1 sync fails so local cache doesn't diverge)
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
-    notifyStoreChange();
-  }
-
-  // Cloudflare D1 persistence
-  try {
+    const d1TeamMembers = buildD1TeamMembersPayload(teamSummary, submissionToPreserve);
     await d1Db.updateRegistrationTeam(
       updated.id,
       updated.teamSize,
-      updated.teamMembers || null,
+      d1TeamMembers,
       updated.teammates || [],
       updated.teamName,
-      updated.lookingForTeammates
+      updated.lookingForTeammates,
+      { throwOnError: true }
     );
-  } catch (err) {
-    console.warn("[Cloud Remove Teammate] D1 update notice:", err);
+
+    const latestList = getStoredRegistrations();
+    const latestIdx = latestList.findIndex((r) => r.id === current.id);
+    if (latestIdx !== -1) {
+      latestList[latestIdx] = updated;
+    } else {
+      latestList.unshift(updated);
+    }
+    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(latestList));
+    invalidateSyncCaches(updated.opportunitySlug, user?.id);
+    notifyStoreChange();
   }
 
   return updated;
@@ -955,23 +1040,20 @@ export async function deleteTeamRegistration(
     throw new Error("Unauthorized: Only the Team Leader or Event Organizer can delete this squad.");
   }
 
-  // Remove from localStorage
-  const filtered = list.filter(
-    (r) => r.id !== registrationId && r.teamCode !== registrationId && r.id !== current.id
-  );
+  // Cloud sync to Cloudflare D1 FIRST: mark as deleted so refresh never restores it
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(filtered));
-    notifyStoreChange();
-  }
-
-  // Cloud sync to Cloudflare D1: mark as deleted/archived so team is removed
-  try {
-    await d1Db.deleteRegistration(current.id);
+    await d1Db.deleteRegistration(current.id, { throwOnError: true });
     if (current.teamCode && current.teamCode !== current.id) {
-      await d1Db.deleteRegistration(current.teamCode);
+      await d1Db.deleteRegistration(current.teamCode, { throwOnError: true });
     }
-  } catch (err) {
-    console.warn("[Cloud Delete Team] Error syncing deletion to D1:", err);
+
+    // Remove from localStorage after D1 deletion succeeds
+    const filtered = getStoredRegistrations().filter(
+      (r) => r.id !== registrationId && r.teamCode !== registrationId && r.id !== current.id
+    );
+    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(filtered));
+    invalidateSyncCaches(current.opportunitySlug, user?.id);
+    notifyStoreChange();
   }
 
   return true;
@@ -987,7 +1069,7 @@ export async function leaveTeamRegistration(
   }
 
   const list = getStoredRegistrations();
-  const index = list.findIndex((r) => r.id === registrationId);
+  const index = list.findIndex((r) => r.id === registrationId || (r.teamCode && r.teamCode === registrationId));
   if (index === -1) {
     throw new Error("Team registration record not found.");
   }
@@ -1001,8 +1083,40 @@ export async function leaveTeamRegistration(
     throw new Error("Team Leaders cannot leave the squad. You can delete the team if you wish to start over.");
   }
 
-  const existingTeammates = Array.isArray(current.teammates) ? current.teammates : [];
-  const updatedTeammates = existingTeammates.filter(
+  // Fetch latest cloud squad roster so we update D1 accurately without overwriting concurrent changes
+  let baseTeammates = parseTeammatesList(current.teammates);
+  let submissionToPreserve = current.submission;
+  if (typeof window !== "undefined") {
+    try {
+      const latestRows = await d1Query(
+        "SELECT id, teammates, team_members, status, email, user_id FROM registrations WHERE id = ? LIMIT 1",
+        [current.id],
+        { throwOnError: true }
+      );
+      if (latestRows && latestRows.length > 0) {
+        const remote = latestRows[0];
+        if (remote.status === "deleted" || remote.status === "Archived") {
+          const filtered = getStoredRegistrations().filter((r) => r.id !== current.id);
+          localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(filtered));
+          invalidateSyncCaches(current.opportunitySlug, user.id);
+          notifyStoreChange();
+          return { ...current, teammates: [] };
+        }
+        if (remote.teammates !== undefined) {
+          baseTeammates = parseTeammatesList(remote.teammates);
+        }
+        submissionToPreserve = extractSubmissionFromRawTeamMembers(
+          remote.team_members,
+          submissionToPreserve
+        );
+      }
+    } catch (err) {
+      // Only proceed locally in test/offline only if reading failed; update below will verify connectivity
+      console.warn("[Cloud Leave Team] Pre-fetch notice:", err);
+    }
+  }
+
+  const updatedTeammates = baseTeammates.filter(
     (t) =>
       typeof t === "object" &&
       t &&
@@ -1012,7 +1126,16 @@ export async function leaveTeamRegistration(
       )
   );
 
-  if (updatedTeammates.length === existingTeammates.length) {
+  const localTeammates = parseTeammatesList(current.teammates);
+  const wasInLocal = localTeammates.some(
+    (t) =>
+      typeof t === "object" &&
+      t &&
+      ((uEmail && typeof t.email === "string" && t.email.trim().toLowerCase() === uEmail) ||
+        (uId && (t as any).userId === uId))
+  );
+
+  if (updatedTeammates.length === baseTeammates.length && !wasInLocal) {
     throw new Error("You are not listed as an active member of this squad.");
   }
 
@@ -1025,26 +1148,31 @@ export async function leaveTeamRegistration(
     teammates: updatedTeammates,
     teamMembers: teamSummary || undefined,
     teamSize: `${1 + updatedTeammates.length} members`,
+    submission: submissionToPreserve,
     updatedAt: new Date().toISOString(),
   };
 
-  list[index] = updated;
-
+  // Cloud sync to Cloudflare D1 FIRST (throws if D1 update fails so refresh never restores them)
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
-    notifyStoreChange();
-  }
-
-  // Cloud sync to Cloudflare D1
-  try {
+    const d1TeamMembers = buildD1TeamMembersPayload(teamSummary, submissionToPreserve);
     await d1Db.updateRegistrationTeam(
       updated.id,
       updated.teamSize,
-      updated.teamMembers || null,
-      updated.teammates || []
+      d1TeamMembers,
+      updated.teammates || [],
+      undefined,
+      undefined,
+      { throwOnError: true }
     );
-  } catch (err) {
-    console.warn("[Cloud Leave Team] Error updating team on D1:", err);
+
+    const latestList = getStoredRegistrations();
+    const latestIdx = latestList.findIndex((r) => r.id === current.id);
+    if (latestIdx !== -1) {
+      latestList[latestIdx] = updated;
+    }
+    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(latestList));
+    invalidateSyncCaches(current.opportunitySlug, user.id);
+    notifyStoreChange();
   }
 
   return updated;
@@ -1909,12 +2037,32 @@ export function syncCloudStore(): void {
 // Live refresh for a specific user's registration and team roster from Cloudflare D1
 const lastRefreshTimes = new Map<string, number>();
 
+function doesRegistrationMatchUser(
+  r: EventRegistration,
+  cleanId: string,
+  cleanEmail: string
+): boolean {
+  if (cleanId && r.userId === cleanId) return true;
+  if (cleanEmail && r.email?.trim().toLowerCase() === cleanEmail) return true;
+  if (
+    cleanEmail &&
+    Array.isArray(r.teammates) &&
+    r.teammates.some((t) => t?.email?.trim().toLowerCase() === cleanEmail)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export async function refreshUserRegistrationFromD1(
   slug: string,
   userId?: string,
-  email?: string
+  email?: string,
+  options?: { force?: boolean }
 ): Promise<EventRegistration | null> {
   if (typeof window === "undefined") return null;
+  if (typeof import.meta !== "undefined" && import.meta.env?.MODE === "test") return null;
+
   const cleanEmail = (email || "").trim().toLowerCase();
   const cleanId = (userId || "").trim();
   if (!cleanId && !cleanEmail) return null;
@@ -1922,21 +2070,18 @@ export async function refreshUserRegistrationFromD1(
   const throttleKey = `${slug}::${cleanId}::${cleanEmail}`;
   const now = Date.now();
   const lastTime = lastRefreshTimes.get(throttleKey) || 0;
-  if (now - lastTime < 4000) {
+  if (!options?.force && now - lastTime < 4000) {
     const existing = getStoredRegistrations();
     return (
       existing.find(
-        (r) =>
-          r.opportunitySlug === slug &&
-          (r.userId === cleanId ||
-            r.email?.toLowerCase() === cleanEmail ||
-            (Array.isArray(r.teammates) && r.teammates.some((t) => t.email?.toLowerCase() === cleanEmail)))
+        (r) => r.opportunitySlug === slug && doesRegistrationMatchUser(r, cleanId, cleanEmail)
       ) || null
     );
   }
   lastRefreshTimes.set(throttleKey, now);
 
   try {
+    const emailPattern = cleanEmail ? `%${cleanEmail}%` : "__none__";
     const rows = await d1Query(
       `SELECT * FROM registrations 
        WHERE opportunity_slug = ? 
@@ -1949,20 +2094,33 @@ export async function refreshUserRegistrationFromD1(
            OR LOWER(team_members) LIKE ?
          ) 
        ORDER BY created_at DESC LIMIT 5`,
-      [slug, cleanId || "__none__", cleanEmail || "__none__", `%${cleanEmail}%`, `%${cleanEmail}%`]
+      [slug, cleanId || "__none__", cleanEmail || "__none__", emailPattern, emailPattern],
+      { throwOnError: true }
     );
 
-    if (rows && Array.isArray(rows) && rows.length > 0) {
-      mergeRemoteRegistrations(rows);
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const activeIds = new Set(safeRows.map((row: any) => row?.id).filter(Boolean));
+
+    // Purge any stale local registrations for this user on this event that are no longer active in D1
+    const currentLocal = getStoredRegistrations();
+    const cleanedLocal = currentLocal.filter((r) => {
+      if (r.opportunitySlug !== slug) return true;
+      if (!doesRegistrationMatchUser(r, cleanId, cleanEmail)) return true;
+      return activeIds.has(r.id);
+    });
+
+    if (cleanedLocal.length !== currentLocal.length) {
+      localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(cleanedLocal));
+      notifyStoreChange();
+    }
+
+    if (safeRows.length > 0) {
+      mergeRemoteRegistrations(safeRows);
       notifyStoreChange();
       const freshList = getStoredRegistrations();
       return (
         freshList.find(
-          (r) =>
-            r.opportunitySlug === slug &&
-            (r.userId === cleanId ||
-              r.email?.toLowerCase() === cleanEmail ||
-              (Array.isArray(r.teammates) && r.teammates.some((t) => t.email?.toLowerCase() === cleanEmail)))
+          (r) => r.opportunitySlug === slug && doesRegistrationMatchUser(r, cleanId, cleanEmail)
         ) || null
       );
     }

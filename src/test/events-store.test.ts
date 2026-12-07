@@ -11,6 +11,9 @@ import {
   getUserRegistrations,
   joinTeamWithCode,
   removeTeammateFromTeam,
+  leaveTeamRegistration,
+  deleteTeamRegistration,
+  saveIdeaSubmission,
   exportRegistrationsToCSV,
 } from "@/data/events-store";
 
@@ -405,6 +408,69 @@ describe("Events Store & Vybe Driven Host Hub", () => {
 
     window.URL.createObjectURL = origCreate;
     HTMLAnchorElement.prototype.click = origClick;
+  });
+
+  it("handles teammate leave and leader squad deletion cleanly", async () => {
+    const leaderReg = submitRegistration({
+      opportunitySlug: "quasar-5-international-hackathon-2027",
+      opportunityTitle: "Quasar 5.0",
+      userId: "leader-1",
+      fullName: "Leader User",
+      email: "leader.del@example.com",
+      phone: "9876500001",
+      collegeOrCompany: "PVPPCOE",
+      teamType: "team",
+      teamName: "Phoenix Squad",
+    });
+
+    const code = leaderReg.teamCode || leaderReg.id;
+    await joinTeamWithCode(code, {
+      userId: "mate-1",
+      fullName: "Mate One",
+      email: "mate1.del@example.com",
+      phone: "9876500002",
+      collegeOrCompany: "PVPPCOE",
+      opportunitySlug: "quasar-5-international-hackathon-2027",
+    });
+
+    await joinTeamWithCode(code, {
+      userId: "mate-2",
+      fullName: "Mate Two",
+      email: "mate2.del@example.com",
+      phone: "9876500003",
+      collegeOrCompany: "PVPPCOE",
+      opportunitySlug: "quasar-5-international-hackathon-2027",
+    });
+
+    // Save a submission and confirm leave preserves it
+    saveIdeaSubmission(leaderReg.id, {
+      projectTitle: "Phoenix Squad",
+      track: "FINTECH",
+      summary: "Round 1",
+      pptUrl: "https://drive.google.com/file/d/abc/view",
+      submittedBy: "leader.del@example.com",
+    });
+
+    const afterLeave = await leaveTeamRegistration(leaderReg.id, {
+      id: "mate-1",
+      email: "mate1.del@example.com",
+    });
+    expect(afterLeave.teammates?.length).toBe(1);
+    expect(afterLeave.teammates?.[0].email).toBe("mate2.del@example.com");
+    expect(afterLeave.teamSize).toBe("2 members");
+    expect(afterLeave.submission?.pptUrl).toBe("https://drive.google.com/file/d/abc/view");
+    expect(getUserRegistrations("mate-1", "mate1.del@example.com").length).toBe(0);
+    expect(getUserRegistrations("mate-2", "mate2.del@example.com").length).toBe(1);
+
+    // Leader deletes entire squad
+    const deleted = await deleteTeamRegistration(leaderReg.id, {
+      id: "leader-1",
+      email: "leader.del@example.com",
+    });
+    expect(deleted).toBe(true);
+    expect(getUserRegistrations("leader-1", "leader.del@example.com").length).toBe(0);
+    expect(getUserRegistrations("mate-2", "mate2.del@example.com").length).toBe(0);
+    expect(getRegistrationsBySlug("quasar-5-international-hackathon-2027").length).toBe(0);
   });
 });
 

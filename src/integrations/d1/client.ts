@@ -63,7 +63,11 @@ export function clearD1QueryCache() {
  * Execute raw SQL query on Cloudflare D1.
  * Auto-detects server vs client environment.
  */
-export async function d1Query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
+export async function d1Query<T = any>(
+  sql: string,
+  params: any[] = [],
+  options?: { throwOnError?: boolean }
+): Promise<T[]> {
   if (typeof import.meta !== "undefined" && import.meta.env?.MODE === "test") {
     return [];
   }
@@ -101,12 +105,13 @@ export async function d1Query<T = any>(sql: string, params: any[] = []): Promise
         },
         body: JSON.stringify({ sql, params }),
       });
-      if (!res.ok) {
-        const errText = await res.text();
-        console.error("[D1 Server Query Error]", res.status, errText);
+      const data = (await res.json().catch(() => ({}))) as any;
+      if (!res.ok || data?.success === false || data?.result?.[0]?.success === false) {
+        const errMsg = data?.errors?.[0]?.message || data?.result?.[0]?.error || `D1 error (${res.status})`;
+        console.error("[D1 Server Query Error]", res.status, errMsg);
+        if (options?.throwOnError) throw new Error(errMsg);
         return [];
       }
-      const data = (await res.json()) as any;
       const normalized = normalizeD1Rows<T>(data.result?.[0]?.results || []);
       if (isSelect) {
         queryCache.set(cacheKey, { time: Date.now(), data: normalized });
@@ -114,6 +119,7 @@ export async function d1Query<T = any>(sql: string, params: any[] = []): Promise
       return normalized;
     } catch (err) {
       console.error("[D1 Server Fetch Error]", err);
+      if (options?.throwOnError) throw err;
       return [];
     }
   }
@@ -130,12 +136,14 @@ export async function d1Query<T = any>(sql: string, params: any[] = []): Promise
       body: JSON.stringify({ sql, params }),
     });
 
-    if (!res.ok) {
-      console.error("[D1 Client API Error]", res.status);
+    const data = (await res.json().catch(() => ({}))) as any;
+    if (!res.ok || data?.success === false) {
+      const errMsg = data?.error || `D1 client API error (${res.status})`;
+      console.error("[D1 Client API Error]", res.status, errMsg);
+      if (options?.throwOnError) throw new Error(errMsg);
       return [];
     }
 
-    const data = (await res.json()) as any;
     const normalized = normalizeD1Rows<T>(data.results || []);
     if (isSelect) {
       queryCache.set(cacheKey, { time: Date.now(), data: normalized });
@@ -143,6 +151,7 @@ export async function d1Query<T = any>(sql: string, params: any[] = []): Promise
     return normalized;
   } catch (err) {
     console.error("[D1 Client Fetch Error]", err);
+    if (options?.throwOnError) throw err;
     return [];
   }
 }
@@ -215,14 +224,20 @@ export const d1Db = {
     teamMembers: string | null,
     teammates: any[],
     teamName?: string | null,
-    lookingForTeammates?: boolean | number
+    lookingForTeammates?: boolean | number,
+    options?: { throwOnError?: boolean }
   ) {
     let sql = `
       UPDATE registrations
       SET team_size = ?, team_members = ?, teammates = ?, updated_at = ?
     `;
     const teammatesJson = typeof teammates === "string" ? teammates : JSON.stringify(teammates || []);
-    const teamMembersVal = typeof teamMembers === "string" ? teamMembers : JSON.stringify(teamMembers || null);
+    const teamMembersVal =
+      teamMembers === null || teamMembers === undefined || teamMembers === ""
+        ? null
+        : typeof teamMembers === "string"
+        ? teamMembers
+        : JSON.stringify(teamMembers);
     const params: any[] = [teamSize, teamMembersVal, teammatesJson, new Date().toISOString()];
 
     if (teamName !== undefined) {
@@ -237,16 +252,16 @@ export const d1Db = {
     sql += ` WHERE id = ?`;
     params.push(id);
 
-    return d1Query(sql, params);
+    return d1Query(sql, params, options);
   },
 
-  async deleteRegistration(id: string) {
+  async deleteRegistration(id: string, options?: { throwOnError?: boolean }) {
     const sql = `
       UPDATE registrations
       SET status = 'deleted', opportunity_slug = 'deleted', team_name = '[Deleted Squad]', updated_at = ?
-      WHERE id = ? OR team_code = ?
+      WHERE id = ?
     `;
-    return d1Query(sql, [new Date().toISOString(), id, id]);
+    return d1Query(sql, [new Date().toISOString(), id], options);
   },
 
   async getProfile(idOrEmail: string) {
