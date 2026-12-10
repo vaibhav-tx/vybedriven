@@ -27,6 +27,7 @@ import {
   AlertCircle,
   MessageCircle,
   X,
+  Lock,
 } from "lucide-react";
 import {
   updateTeamRoster,
@@ -44,6 +45,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
 import { IdeaSubmissionModal, SINGULARITY_PPT_DRIVE_URL } from "@/components/IdeaSubmissionModal";
+import { SingularityPsLockDialog } from "@/components/SingularityPsLockDialog";
 
 interface TeamManagementModalProps {
   registration: EventRegistration | null;
@@ -68,6 +70,7 @@ export function TeamManagementModal({
   const [teammates, setTeammates] = useState<TeammateDetail[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [ideaModalOpen, setIdeaModalOpen] = useState(false);
+  const [psLockOpen, setPsLockOpen] = useState(false);
 
   // Leader Delete Team State
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -181,7 +184,7 @@ export function TeamManagementModal({
 
   const isQuasar = registration.opportunitySlug === "quasar-5-international-hackathon-2027" || Boolean(registration.eventName?.includes("Quasar"));
   const isSingularity = registration.opportunitySlug === "singularity-2-kccemsr-2027" || Boolean(registration.eventName?.includes("Singularity"));
-  const isSquadOnlyFlow = isQuasar || isSingularity;
+  const isSquadOnlyFlow = isQuasar;
 
   const isAdmin = isPlatformAdmin(user);
 
@@ -909,13 +912,13 @@ export function TeamManagementModal({
             )}
 
             {/* Official PPT Format Gate - Unlocked & Accessible to All Squad Members (Quasar & Singularity) */}
-            {isSquadOnlyFlow && (
+            {(isQuasar || isSingularity) && (
               <div className="rounded-2xl border border-neon/40 bg-neon/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <Sparkles className="size-4 text-neon shrink-0" />
                     <span className="text-xs font-bold text-foreground">
-                      {isSingularity ? "Singularity 2.0 PS 1 & Official PPT Template" : "Official Quasar 5.0 PPT Template"}
+                      {isSingularity ? "Singularity 2.0 PPT Template & Problem Statement" : "Official Quasar 5.0 PPT Template"}
                     </span>
                     <span className="rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
                       ✓ Submissions Live
@@ -923,7 +926,7 @@ export function TeamManagementModal({
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">
                     {isSingularity
-                      ? "Your Idea PPT must adhere strictly to the official template in Google Drive. Submissions are open for squads with 2+ members!"
+                      ? "Download the official Singularity 2.0 PPT template anytime. Problem Statement 1 and Entry Pass unlock once 2+ members join!"
                       : "Your slide deck must adhere strictly to the official format. Submissions are now open for squads with 2+ members!"}
                   </p>
                 </div>
@@ -938,8 +941,29 @@ export function TeamManagementModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neon/40 text-neon px-3 py-2 text-xs font-bold hover:bg-neon hover:text-black shrink-0 transition"
                   >
-                    {isSingularity ? "Template & PS 1 📊 ↗" : "Template 📊 ↗"}
+                    {isSingularity ? "PPT Template 📊 ↗" : "Template 📊 ↗"}
                   </a>
+                  {isSingularity && (
+                    totalMembers >= 2 ? (
+                      <a
+                        href={SINGULARITY_PPT_DRIVE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 text-emerald-300 px-3 py-2 text-xs font-bold hover:bg-emerald-500 hover:text-black shrink-0 transition"
+                      >
+                        See Problem Statement ↗
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPsLockOpen(true)}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 px-3 py-2 text-xs font-bold hover:bg-amber-500/20 shrink-0 transition cursor-pointer"
+                      >
+                        <Lock className="size-3.5 text-amber-400 shrink-0" />
+                        <span>See Problem Statement</span>
+                      </button>
+                    )
+                  )}
                   {totalMembers >= 2 ? (
                     <Button
                       type="button"
@@ -1010,6 +1034,14 @@ export function TeamManagementModal({
               if (fresh && onUpdated) onUpdated(fresh);
             }
           }}
+        />
+
+        <SingularityPsLockDialog
+          open={psLockOpen}
+          onOpenChange={setPsLockOpen}
+          isRegistered={true}
+          squadMemberCount={totalMembers}
+          teamCode={registration.teamCode || registration.id}
         />
       </DialogContent>
     </Dialog>

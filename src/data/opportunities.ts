@@ -647,10 +647,10 @@ Prepare to disrupt the status quo, engineer without constraints, and build the i
         dateBadge: "Nov 10",
         date: "10 Nov 26, 12:00 AM IST → 20 Dec 26, 12:00 AM IST",
         description:
-          "The official Google Drive folder contains Problem Statement 1 and the official PPT template. Participants must use the provided template to develop their proposed solutions and submit their PPT directly on Vybe Driven before the 20 Dec 2026 deadline.",
+          "Download the official Singularity 2.0 PPT template anytime to prepare your deck, and submit directly on Vybe Driven before the 20 Dec 2026 deadline. Problem Statement 1 unlocks automatically once your squad has at least 2 members.",
         bullets: [
-          "Official Template & Problem Statement 1 Drive Link: https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing",
-          "Submitted directly via Vybe Driven: The Idea PPT Submission portal unlocks automatically on this page once your squad has at least 2 members.",
+          "Official PPT Template: Open and download the official Singularity 2.0 presentation template using the button below.",
+          "Problem Statement 1 (2+ Members): Problem Statement 1 and the Idea PPT Submission portal unlock automatically once your squad has at least 2 verified members.",
           "Select one of the four tracks (AI-Enabled Hardware, Health & Emergency Services, FinTech, or Environmental Technologies) and upload your public Google Drive PPT/PDF link.",
           "Ensure your presentation strictly uses the official Singularity 2.0 PPT template and is set to Public ('Anyone with the link can view').",
         ],

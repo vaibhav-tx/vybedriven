@@ -47,6 +47,7 @@ import {
 } from "@/data/events-store";
 import { toast } from "sonner";
 import { IdeaSubmissionModal, SINGULARITY_PPT_DRIVE_URL } from "@/components/IdeaSubmissionModal";
+import { SingularityPsLockDialog } from "@/components/SingularityPsLockDialog";
 
 interface EventRegistrationModalProps {
   opportunity: Opportunity;
@@ -128,6 +129,7 @@ export function EventRegistrationModal({
   const [submitting, setSubmitting] = useState(false);
   const [confirmedReg, setConfirmedReg] = useState<EventRegistration | null>(null);
   const [ideaModalOpen, setIdeaModalOpen] = useState(false);
+  const [psLockOpen, setPsLockOpen] = useState(false);
 
   // Inline Auth State for unauthenticated visitors
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
@@ -1970,15 +1972,15 @@ Platform Support: vybedriven@gmail.com
                 </div>
 
                 <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-                  {opportunity.slug === "quasar-5-international-hackathon-2027" || opportunity.slug === "singularity-2-kccemsr-2027"
+                  {opportunity.slug === "quasar-5-international-hackathon-2027"
                     ? <>💡 Teammates simply visit Vybe Driven, click <strong className="text-foreground">&quot;Join Team with Code&quot;</strong>, enter this code, and they&apos;ll instantly get verified on your squad roster!</>
                     : <>💡 Teammates simply visit Vybe Driven, click <strong className="text-foreground">&quot;Join Team with Code&quot;</strong>, enter this code, and they&apos;ll instantly get verified on your roster and unlock their official entry pass!</>}
                 </p>
               </div>
             )}
 
-            {/* Pass Lock Notice when team has fewer than 2 members - OMITTED FOR QUASAR & SINGULARITY */}
-            {opportunity.slug !== "quasar-5-international-hackathon-2027" && opportunity.slug !== "singularity-2-kccemsr-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 && (
+            {/* Pass Lock Notice when team has fewer than 2 members - OMITTED FOR QUASAR */}
+            {opportunity.slug !== "quasar-5-international-hackathon-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 && (
               <div className="rounded-2xl border-2 border-amber-500/50 bg-gradient-to-r from-amber-500/15 via-black to-amber-950/20 p-4 sm:p-5 text-left space-y-2 shadow-glow-soft">
                 <div className="flex items-center gap-2 text-amber-400 font-extrabold text-sm sm:text-base">
                   <Lock className="size-5 shrink-0" />
@@ -1992,36 +1994,72 @@ Platform Support: vybedriven@gmail.com
             )}
 
             {/* Official Pass / Registration Card */}
-            {opportunity.slug !== "quasar-5-international-hackathon-2027" && opportunity.slug !== "singularity-2-kccemsr-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 ? (
-              <div className="rounded-2xl border border-dashed border-border/80 bg-surface/50 p-6 text-center space-y-2 opacity-75">
-                <Lock className="size-8 text-amber-400 mx-auto" />
-                <h4 className="text-sm font-bold text-foreground">Digital Pass &amp; Entry Barcode Locked</h4>
-                <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                  Share your team code <strong>{confirmedReg.teamCode || confirmedReg.id}</strong> on WhatsApp. Once teammate #2 joins, the pass will activate instantly.
-                </p>
+            {opportunity.slug !== "quasar-5-international-hackathon-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 ? (
+              <div className="space-y-3 text-left">
+                <div className="rounded-2xl border border-dashed border-border/80 bg-surface/50 p-6 text-center space-y-2 opacity-85">
+                  <Lock className="size-8 text-amber-400 mx-auto" />
+                  <h4 className="text-sm font-bold text-foreground">Digital Pass &amp; Entry Barcode Locked</h4>
+                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                    Share your team code <strong>{confirmedReg.teamCode || confirmedReg.id}</strong> on WhatsApp. Once teammate #2 joins, the pass will activate instantly.
+                  </p>
+                </div>
+
+                {opportunity.slug === "singularity-2-kccemsr-2027" && (
+                  <div className="rounded-2xl border border-neon/35 bg-surface-2/80 p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-neon">
+                        Official PPT Template &amp; Problem Statement
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                        <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Live · Round 2
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <a
+                        href={SINGULARITY_PPT_DRIVE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition overflow-hidden"
+                      >
+                        <Sparkles className="size-3.5 shrink-0" />
+                        <span className="truncate">Open PPT Template</span>
+                        <ExternalLink className="size-3.5 shrink-0" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setPsLockOpen(true)}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
+                      >
+                        <Lock className="size-3.5 text-amber-400 shrink-0" />
+                        <span className="truncate">See Problem Statement</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="rounded-2xl border-2 border-neon/40 bg-surface-2/80 p-5 text-left shadow-glow-soft space-y-4">
                 <div className="flex items-start justify-between gap-3 border-b border-border/70 pb-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="size-12 rounded-xl bg-black/60 border border-border flex items-center justify-center overflow-hidden shrink-0">
                       <img src={opportunity.image} alt="" className="h-full w-full object-cover" />
                     </div>
-                    <div>
-                      <h4 className="text-sm sm:text-base font-extrabold text-foreground">
+                    <div className="min-w-0">
+                      <h4 className="text-sm sm:text-base font-extrabold text-foreground truncate">
                         {opportunity.title}
                       </h4>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs text-muted-foreground break-words">
                         {opportunity.format} · {opportunity.location}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground block">
+                  <div className="text-right shrink-0">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground block whitespace-nowrap">
                       Registration ID
                     </span>
-                    <span className="font-mono text-sm sm:text-base font-black text-neon">
+                    <span className="font-mono text-sm sm:text-base font-black text-neon whitespace-nowrap">
                       {confirmedReg.id}
                     </span>
                   </div>
@@ -2074,21 +2112,44 @@ Platform Support: vybedriven@gmail.com
                   </div>
                 )}
 
-                {/* Singularity 2.0 Official PS 1 & PPT Template Access */}
+                {/* Singularity 2.0 Official PPT Template & Problem Statement Access */}
                 {opportunity.slug === "singularity-2-kccemsr-2027" && (
                   <div className="border-t border-border/60 pt-3 space-y-2">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-neon">
-                      Problem Statement 1 &amp; Official PPT Template
+                      Official PPT Template &amp; Problem Statement
                     </p>
-                    <a
-                      href={SINGULARITY_PPT_DRIVE_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft"
-                    >
-                      <span>▶ Open PS 1 &amp; Official PPT Template (Drive) ◀</span>
-                      <ExternalLink className="size-3.5" />
-                    </a>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <a
+                        href={SINGULARITY_PPT_DRIVE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft overflow-hidden"
+                      >
+                        <Sparkles className="size-3.5 shrink-0" />
+                        <span className="truncate">Open PPT Template</span>
+                        <ExternalLink className="size-3.5 shrink-0" />
+                      </a>
+                      {(1 + (confirmedReg.teammates?.length || 0)) >= 2 ? (
+                        <a
+                          href={SINGULARITY_PPT_DRIVE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-black transition shadow-glow-soft overflow-hidden"
+                        >
+                          <span className="truncate">See Problem Statement</span>
+                          <ExternalLink className="size-3.5 shrink-0" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPsLockOpen(true)}
+                          className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
+                        >
+                          <Lock className="size-3.5 text-amber-400 shrink-0" />
+                          <span className="truncate">See Problem Statement</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -2229,8 +2290,8 @@ Platform Support: vybedriven@gmail.com
                 </a>
               )}
 
-              {/* Only non-Quasar/non-Singularity hackathons have offline venue passes */}
-              {opportunity.slug !== "quasar-5-international-hackathon-2027" && opportunity.slug !== "singularity-2-kccemsr-2027" && (
+              {/* Only non-Quasar hackathons have offline venue passes */}
+              {opportunity.slug !== "quasar-5-international-hackathon-2027" && (
                 confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 ? (
                   <Button
                     type="button"
@@ -2281,6 +2342,14 @@ Platform Support: vybedriven@gmail.com
               if (fresh) setConfirmedReg(fresh);
             }
           }}
+        />
+
+        <SingularityPsLockDialog
+          open={psLockOpen}
+          onOpenChange={setPsLockOpen}
+          isRegistered={Boolean(confirmedReg)}
+          squadMemberCount={confirmedReg ? 1 + (confirmedReg.teammates?.length || 0) : 0}
+          teamCode={confirmedReg?.teamCode || confirmedReg?.id}
         />
       </DialogContent>
     </Dialog>
