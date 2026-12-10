@@ -2016,16 +2016,14 @@ Platform Support: vybedriven@gmail.com
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <a
-                        href={SINGULARITY_PPT_DRIVE_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition overflow-hidden"
+                      <button
+                        type="button"
+                        onClick={() => setPsLockOpen(true)}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
                       >
-                        <Sparkles className="size-3.5 shrink-0" />
+                        <Lock className="size-3.5 text-amber-400 shrink-0" />
                         <span className="truncate">Open PPT Template</span>
-                        <ExternalLink className="size-3.5 shrink-0" />
-                      </a>
+                      </button>
                       <button
                         type="button"
                         onClick={() => setPsLockOpen(true)}
@@ -2040,23 +2038,28 @@ Platform Support: vybedriven@gmail.com
               </div>
             ) : (
               <div className="rounded-2xl border-2 border-neon/40 bg-surface-2/80 p-5 text-left shadow-glow-soft space-y-4">
-                <div className="flex items-start justify-between gap-3 border-b border-border/70 pb-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-12 rounded-xl bg-black/60 border border-border flex items-center justify-center overflow-hidden shrink-0">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 border-b border-border/70 pb-3">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                    <div className="size-11 sm:size-12 rounded-xl bg-black/60 border border-border flex items-center justify-center overflow-hidden shrink-0">
                       <img src={opportunity.image} alt="" className="h-full w-full object-cover" />
                     </div>
-                    <div className="min-w-0">
-                      <h4 className="text-sm sm:text-base font-extrabold text-foreground truncate">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm sm:text-base font-extrabold text-foreground leading-snug">
                         {opportunity.title}
                       </h4>
-                      <p className="text-xs text-muted-foreground break-words">
-                        {opportunity.format} · {opportunity.location}
+                      <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+                        {opportunity.format} ·{" "}
+                        {opportunity.slug === "singularity-2-kccemsr-2027"
+                          ? "KCCEMSR, Thane West"
+                          : opportunity.slug === "quasar-5-international-hackathon-2027"
+                            ? "VPPCOE, Mumbai"
+                            : opportunity.location}
                       </p>
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground block whitespace-nowrap">
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 border-t border-border/50 pt-2 sm:border-t-0 sm:pt-0 shrink-0">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground whitespace-nowrap">
                       Registration ID
                     </span>
                     <span className="font-mono text-sm sm:text-base font-black text-neon whitespace-nowrap">
@@ -2119,35 +2122,47 @@ Platform Support: vybedriven@gmail.com
                       Official PPT Template &amp; Problem Statement
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <a
-                        href={SINGULARITY_PPT_DRIVE_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-1.5 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft overflow-hidden"
-                      >
-                        <Sparkles className="size-3.5 shrink-0" />
-                        <span className="truncate">Open PPT Template</span>
-                        <ExternalLink className="size-3.5 shrink-0" />
-                      </a>
-                      {(1 + (confirmedReg.teammates?.length || 0)) >= 2 ? (
-                        <a
-                          href={SINGULARITY_PPT_DRIVE_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-black transition shadow-glow-soft overflow-hidden"
-                        >
-                          <span className="truncate">See Problem Statement</span>
-                          <ExternalLink className="size-3.5 shrink-0" />
-                        </a>
+                      {(confirmedReg.teamType !== "team" || (1 + (confirmedReg.teammates?.length || 0)) >= 2) ? (
+                        <>
+                          <a
+                            href={SINGULARITY_PPT_DRIVE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-1.5 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft overflow-hidden"
+                          >
+                            <Sparkles className="size-3.5 shrink-0" />
+                            <span className="truncate">Open PPT Template</span>
+                            <ExternalLink className="size-3.5 shrink-0" />
+                          </a>
+                          <a
+                            href={SINGULARITY_PPT_DRIVE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-black transition shadow-glow-soft overflow-hidden"
+                          >
+                            <span className="truncate">See Problem Statement</span>
+                            <ExternalLink className="size-3.5 shrink-0" />
+                          </a>
+                        </>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => setPsLockOpen(true)}
-                          className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
-                        >
-                          <Lock className="size-3.5 text-amber-400 shrink-0" />
-                          <span className="truncate">See Problem Statement</span>
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setPsLockOpen(true)}
+                            className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
+                          >
+                            <Lock className="size-3.5 text-amber-400 shrink-0" />
+                            <span className="truncate">Open PPT Template</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPsLockOpen(true)}
+                            className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
+                          >
+                            <Lock className="size-3.5 text-amber-400 shrink-0" />
+                            <span className="truncate">See Problem Statement</span>
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -2286,7 +2301,7 @@ Platform Support: vybedriven@gmail.com
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-400 transition hover:bg-emerald-500/20"
                 >
-                  <MessageCircle className="size-3.5" /> WhatsApp Community
+                  <MessageCircle className="size-3.5 shrink-0" /> {opportunity.groupLabel || "WhatsApp Community"}
                 </a>
               )}
 

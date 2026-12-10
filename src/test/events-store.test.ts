@@ -122,11 +122,13 @@ describe("Events Store & Vybe Driven Host Hub", () => {
     expect(isEventOrganizer(quasar, { email: "hello@goabuilds.com" })).toBe(false);
     expect(isEventOrganizer(quasar, { email: "guest@test.com" })).toBe(false);
 
-    // Singularity 2.0 grants organizer access ONLY to Singularity organizers / platform admin
+    // Singularity 2.0 grants organizer access STRICTLY ONLY to singularity@kccemsr.edu.in (no other admins or organizers)
     const singularity = findOpportunity("singularity-2-kccemsr-2027");
     expect(singularity).toBeDefined();
     expect(isEventOrganizer(singularity, { email: "Singularity@kccemsr.edu.in" })).toBe(true);
-    expect(isEventOrganizer(singularity, { email: "pandeysatyam2030@gmail.com" })).toBe(true);
+    expect(isEventOrganizer(singularity, { email: "pandeysatyam2030@gmail.com" })).toBe(false);
+    expect(isEventOrganizer(singularity, { email: "vybedriven@gmail.com" })).toBe(false);
+    expect(isEventOrganizer(singularity, { email: "admin@vybedriven.in" })).toBe(false);
     expect(isEventOrganizer(singularity, { email: "quasar@pvppcoe.ac.in" })).toBe(false);
     expect(isEventOrganizer(singularity, { email: "guest@test.com" })).toBe(false);
   });

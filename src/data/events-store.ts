@@ -170,8 +170,6 @@ export const QUASAR_ORGANIZER_EMAILS = [
 
 export const SINGULARITY_ORGANIZER_EMAILS = [
   "singularity@kccemsr.edu.in",
-  "pandeysatyam2030@gmail.com",
-  "vybedriven@gmail.com",
 ];
 
 // Helper to safely get stored registrations
@@ -400,16 +398,9 @@ export function isEventOrganizer(
     return false;
   }
 
-  // Specific check for Singularity 2.0 (Authorized organizer emails)
+  // Specific check for Singularity 2.0 (Strictly ONLY singularity@kccemsr.edu.in — no other admins or organizers)
   if (event.slug === "singularity-2-kccemsr-2027") {
-    if (
-      uEmail &&
-      (ADMIN_EMAILS.includes(uEmail) ||
-        SINGULARITY_ORGANIZER_EMAILS.includes(uEmail))
-    ) {
-      return true;
-    }
-    return false;
+    return Boolean(uEmail && SINGULARITY_ORGANIZER_EMAILS.includes(uEmail));
   }
 
   // Built-in directory opportunities (HackSprint, Code Relay, Lu.ma/Unstop listings, etc.)
@@ -810,11 +801,12 @@ export function updateTeamRoster(
   // Authorization check
   const uId = user?.id?.trim();
   const uEmail = user?.email?.trim().toLowerCase();
+  const canAdminOverride = current.opportunitySlug !== "singularity-2-kccemsr-2027" && isPlatformAdmin(user);
   const isAuthorized =
     !user ||
     (uId && current.userId && current.userId === uId) ||
     (uEmail && current.email && current.email.toLowerCase() === uEmail) ||
-    isPlatformAdmin(user) ||
+    canAdminOverride ||
     (uEmail &&
       current.teammates &&
       current.teammates.some((t) => t.email && t.email.toLowerCase() === uEmail));
@@ -1053,7 +1045,7 @@ export async function deleteTeamRegistration(
   const isLeader =
     (uId && current.userId && current.userId === uId) ||
     (uEmail && current.email.toLowerCase() === uEmail) ||
-    isPlatformAdmin(user) ||
+    (current.opportunitySlug !== "singularity-2-kccemsr-2027" && isPlatformAdmin(user)) ||
     isOrganizer;
 
   if (!isLeader) {
@@ -1961,8 +1953,8 @@ function getOrganizerEvents(userId?: string, userEmail?: string | null): HostedE
     return hostedQuasar ? [hostedQuasar] : [];
   }
 
-  // Specific restriction: Singularity 2.0 organizers who are not platform admins get ONLY Singularity 2.0
-  if (isSingularityOrganizer && !isAdmin) {
+  // Specific restriction: Singularity 2.0 organizers get ONLY Singularity 2.0
+  if (isSingularityOrganizer) {
     return hostedSingularity ? [hostedSingularity] : [];
   }
 
@@ -1970,12 +1962,9 @@ function getOrganizerEvents(userId?: string, userEmail?: string | null): HostedE
     isEventOrganizer(e, { id: userId, email: userEmail })
   );
 
-  // Platform admins get Singularity 2.0, Quasar, and Goa prepended if not already stored
+  // Platform admins get Quasar and Goa prepended if not already stored (Singularity 2.0 is restricted exclusively to singularity@kccemsr.edu.in)
   if (isAdmin) {
     const list: HostedEvent[] = [];
-    if (hostedSingularity && !stored.some((e) => e.slug === "singularity-2-kccemsr-2027")) {
-      list.push(hostedSingularity);
-    }
     if (hostedQuasar && !stored.some((e) => e.slug === "quasar-5-international-hackathon-2027")) {
       list.push(hostedQuasar);
     }

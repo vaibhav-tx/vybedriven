@@ -926,43 +926,60 @@ export function TeamManagementModal({
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">
                     {isSingularity
-                      ? "Download the official Singularity 2.0 PPT template anytime. Problem Statement 1 and Entry Pass unlock once 2+ members join!"
+                      ? "Official PPT Template, Problem Statement 1, and Entry Pass unlock once 2+ members join!"
                       : "Your slide deck must adhere strictly to the official format. Submissions are now open for squads with 2+ members!"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <a
-                    href={
-                      isSingularity
-                        ? SINGULARITY_PPT_DRIVE_URL
-                        : "https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neon/40 text-neon px-3 py-2 text-xs font-bold hover:bg-neon hover:text-black shrink-0 transition"
-                  >
-                    {isSingularity ? "PPT Template 📊 ↗" : "Template 📊 ↗"}
-                  </a>
-                  {isSingularity && (
+                  {isSingularity ? (
                     totalMembers >= 2 ? (
-                      <a
-                        href={SINGULARITY_PPT_DRIVE_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 text-emerald-300 px-3 py-2 text-xs font-bold hover:bg-emerald-500 hover:text-black shrink-0 transition"
-                      >
-                        See Problem Statement ↗
-                      </a>
+                      <>
+                        <a
+                          href={SINGULARITY_PPT_DRIVE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neon/40 text-neon px-3 py-2 text-xs font-bold hover:bg-neon hover:text-black shrink-0 transition"
+                        >
+                          PPT Template 📊 ↗
+                        </a>
+                        <a
+                          href={SINGULARITY_PPT_DRIVE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 text-emerald-300 px-3 py-2 text-xs font-bold hover:bg-emerald-500 hover:text-black shrink-0 transition"
+                        >
+                          See Problem Statement ↗
+                        </a>
+                      </>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => setPsLockOpen(true)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 px-3 py-2 text-xs font-bold hover:bg-amber-500/20 shrink-0 transition cursor-pointer"
-                      >
-                        <Lock className="size-3.5 text-amber-400 shrink-0" />
-                        <span>See Problem Statement</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setPsLockOpen(true)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 px-3 py-2 text-xs font-bold hover:bg-amber-500/20 shrink-0 transition cursor-pointer"
+                        >
+                          <Lock className="size-3.5 text-amber-400 shrink-0" />
+                          <span>PPT Template</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPsLockOpen(true)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 px-3 py-2 text-xs font-bold hover:bg-amber-500/20 shrink-0 transition cursor-pointer"
+                        >
+                          <Lock className="size-3.5 text-amber-400 shrink-0" />
+                          <span>See Problem Statement</span>
+                        </button>
+                      </>
                     )
+                  ) : (
+                    <a
+                      href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neon/40 text-neon px-3 py-2 text-xs font-bold hover:bg-neon hover:text-black shrink-0 transition"
+                    >
+                      Template 📊 ↗
+                    </a>
                   )}
                   {totalMembers >= 2 ? (
                     <Button

@@ -405,11 +405,38 @@ function RootComponent() {
     window.addEventListener(BUILDER_AUTH_CHANGE_EVENT, handleCustomAuthChange);
     window.addEventListener("storage", handleCustomAuthChange);
 
+    // Track internal navigation & handle external shared-link Back-to-Home fallback cleanly
+    if (typeof window !== "undefined") {
+      if (!window.location.pathname.startsWith("/opportunities/")) {
+        try {
+          sessionStorage.setItem("hd_has_internal_nav", "1");
+        } catch {}
+      }
+    }
+
+    const unsubscribeRouter = router.subscribe("onResolved", ({ pathChanged }) => {
+      if (pathChanged) {
+        try {
+          sessionStorage.setItem("hd_has_internal_nav", "1");
+        } catch {}
+      }
+    });
+
+    const handlePopState = (e: PopStateEvent) => {
+      if (typeof window === "undefined") return;
+      if (e.state?.__hdSeededHome && window.location.pathname === "/") {
+        router.navigate({ to: "/", replace: true });
+      }
+    };
+    window.addEventListener("popstate", handlePopState);
+
     return () => {
       active = false;
       subscription.unsubscribe();
+      unsubscribeRouter();
       window.removeEventListener(BUILDER_AUTH_CHANGE_EVENT, handleCustomAuthChange);
       window.removeEventListener("storage", handleCustomAuthChange);
+      window.removeEventListener("popstate", handlePopState);
     };
   }, [queryClient, router]);
 

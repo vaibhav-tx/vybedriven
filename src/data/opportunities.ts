@@ -588,8 +588,8 @@ Participation is application-based and limited to 150–200 selected participant
     teamSize: "2–4 Members",
     fee: "Free to Register (₹1,000/team if shortlisted)",
     status: "Registration open",
-    pptTemplateUrl:
-      "https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing",
+    groupUrl: "https://chat.whatsapp.com/CXOhrxLdgsX3rErHCKHqr9",
+    groupLabel: "Join Singularity 2.0 WhatsApp Group",
     registrationNote:
       "Free to register online! Shortlisted teams proceeding to the 24-hour offline finale pay ₹1,000 per team (food & stay provided). Submit your Idea PPT via Vybe Driven before 20 Dec 2026.",
     contacts: [
@@ -598,8 +598,8 @@ Participation is application-based and limited to 150–200 selected participant
     ],
     relatedLinks: [
       {
-        label: "Problem Statement 1 & Official PPT Template (Google Drive)",
-        url: "https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing",
+        label: "Official Singularity 2.0 WhatsApp Community",
+        url: "https://chat.whatsapp.com/CXOhrxLdgsX3rErHCKHqr9",
       },
     ],
     overview: `Welcome to Singularity 2.0, the premier national-level hackathon where the conventional rules of technology break down!
@@ -647,10 +647,10 @@ Prepare to disrupt the status quo, engineer without constraints, and build the i
         dateBadge: "Nov 10",
         date: "10 Nov 26, 12:00 AM IST → 20 Dec 26, 12:00 AM IST",
         description:
-          "Download the official Singularity 2.0 PPT template anytime to prepare your deck, and submit directly on Vybe Driven before the 20 Dec 2026 deadline. Problem Statement 1 unlocks automatically once your squad has at least 2 members.",
+          "The official Singularity 2.0 PPT Template, Problem Statement 1, and Idea PPT Submission portal unlock automatically once your squad has at least 2 verified members. Submit before 20 Dec 2026.",
         bullets: [
-          "Official PPT Template: Open and download the official Singularity 2.0 presentation template using the button below.",
-          "Problem Statement 1 (2+ Members): Problem Statement 1 and the Idea PPT Submission portal unlock automatically once your squad has at least 2 verified members.",
+          "Official PPT Template (2+ Members): Unlocks right on this page once at least 2 members join your squad.",
+          "Problem Statement 1 (2+ Members): Problem Statement 1 and the Idea PPT Submission portal unlock automatically with 2+ squad members.",
           "Select one of the four tracks (AI-Enabled Hardware, Health & Emergency Services, FinTech, or Environmental Technologies) and upload your public Google Drive PPT/PDF link.",
           "Ensure your presentation strictly uses the official Singularity 2.0 PPT template and is set to Public ('Anyone with the link can view').",
         ],

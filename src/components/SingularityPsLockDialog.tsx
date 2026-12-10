@@ -13,13 +13,13 @@ interface SingularityPsLockDialogProps {
   onOpenChange: (open: boolean) => void;
   isRegistered: boolean;
   squadMemberCount: number;
-  teamCode?: string;
-  onAction?: () => void;
-  actionLabel?: string;
+  teamCode?: string | undefined;
+  onAction?: (() => void) | undefined;
+  actionLabel?: string | undefined;
 }
 
 /**
- * Explains why Singularity 2.0 Problem Statements are locked until 2+ squad members join.
+ * Explains why Singularity 2.0 PPT Template, Problem Statement & Entry Pass require 2+ squad members.
  */
 export function SingularityPsLockDialog({
   open,
@@ -38,17 +38,17 @@ export function SingularityPsLockDialog({
             <Lock className="size-5" />
           </div>
           <DialogTitle className="text-lg font-black text-foreground">
-            Problem Statement Locked
+            PPT Template &amp; Problem Statement Locked
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {isRegistered ? (
               <>
                 Your squad currently has <strong className="text-foreground">{squadMemberCount}/4 member{squadMemberCount === 1 ? "" : "s"}</strong>.{" "}
-                For Singularity 2.0, the <strong className="text-amber-300">Problem Statement</strong> and <strong className="text-amber-300">Entry Pass</strong> unlock automatically once <strong className="text-foreground">at least 2 members</strong> join your team.
+                For Singularity 2.0, the <strong className="text-amber-300">Official PPT Template</strong>, <strong className="text-amber-300">Problem Statement</strong>, and <strong className="text-amber-300">Entry Pass</strong> unlock automatically once <strong className="text-foreground">at least 2 members</strong> join your team.
               </>
             ) : (
               <>
-                For Singularity 2.0, the <strong className="text-amber-300">Problem Statement</strong> is exclusively available to registered teams with <strong className="text-foreground">at least 2 members</strong>. Register your squad and have a teammate join to unlock it!
+                For Singularity 2.0, the <strong className="text-amber-300">Official PPT Template</strong> and <strong className="text-amber-300">Problem Statement</strong> are exclusively available to registered squads with <strong className="text-foreground">at least 2 members</strong>. Register your team and have a teammate join to unlock both!
               </>
             )}
           </DialogDescription>
@@ -64,7 +64,7 @@ export function SingularityPsLockDialog({
         <div className="rounded-xl border border-border/80 bg-surface p-3 text-[11px] text-muted-foreground flex items-start gap-2">
           <Sparkles className="size-4 text-neon shrink-0 mt-0.5" />
           <span>
-            You can already download the <strong className="text-foreground">Official PPT Template</strong> anytime and start setting up your deck structure!
+            Share your team code with at least 1 teammate. The moment teammate #2 joins, your PPT Template, Problem Statement, Submission Portal, and Entry Pass unlock immediately.
           </span>
         </div>
 
