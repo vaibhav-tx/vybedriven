@@ -170,6 +170,8 @@ export const QUASAR_ORGANIZER_EMAILS = [
 
 export const SINGULARITY_ORGANIZER_EMAILS = [
   "singularity@kccemsr.edu.in",
+  "pandeysatyam2030@gmail.com",
+  "vybedriven@gmail.com",
 ];
 
 // Helper to safely get stored registrations
@@ -398,7 +400,7 @@ export function isEventOrganizer(
     return false;
   }
 
-  // Specific check for Singularity 2.0 (Strictly ONLY singularity@kccemsr.edu.in — no other admins or organizers)
+  // Specific check for Singularity 2.0 (ONLY singularity@kccemsr.edu.in, pandeysatyam2030@gmail.com & vybedriven@gmail.com)
   if (event.slug === "singularity-2-kccemsr-2027") {
     return Boolean(uEmail && SINGULARITY_ORGANIZER_EMAILS.includes(uEmail));
   }
@@ -801,7 +803,10 @@ export function updateTeamRoster(
   // Authorization check
   const uId = user?.id?.trim();
   const uEmail = user?.email?.trim().toLowerCase();
-  const canAdminOverride = current.opportunitySlug !== "singularity-2-kccemsr-2027" && isPlatformAdmin(user);
+  const oppForAuth = findOpportunity(current.opportunitySlug);
+  const canAdminOverride =
+    (current.opportunitySlug !== "singularity-2-kccemsr-2027" && isPlatformAdmin(user)) ||
+    isEventOrganizer(oppForAuth, user);
   const isAuthorized =
     !user ||
     (uId && current.userId && current.userId === uId) ||
@@ -1953,8 +1958,8 @@ function getOrganizerEvents(userId?: string, userEmail?: string | null): HostedE
     return hostedQuasar ? [hostedQuasar] : [];
   }
 
-  // Specific restriction: Singularity 2.0 organizers get ONLY Singularity 2.0
-  if (isSingularityOrganizer) {
+  // Specific restriction: Singularity 2.0 organizers who are not platform admins get ONLY Singularity 2.0
+  if (isSingularityOrganizer && !isAdmin) {
     return hostedSingularity ? [hostedSingularity] : [];
   }
 
@@ -1962,9 +1967,12 @@ function getOrganizerEvents(userId?: string, userEmail?: string | null): HostedE
     isEventOrganizer(e, { id: userId, email: userEmail })
   );
 
-  // Platform admins get Quasar and Goa prepended if not already stored (Singularity 2.0 is restricted exclusively to singularity@kccemsr.edu.in)
+  // Platform admins get their authorized flagship hackathons prepended (Singularity only for whitelisted organizer emails)
   if (isAdmin) {
     const list: HostedEvent[] = [];
+    if (hostedSingularity && isSingularityOrganizer && !stored.some((e) => e.slug === "singularity-2-kccemsr-2027")) {
+      list.push(hostedSingularity);
+    }
     if (hostedQuasar && !stored.some((e) => e.slug === "quasar-5-international-hackathon-2027")) {
       list.push(hostedQuasar);
     }
