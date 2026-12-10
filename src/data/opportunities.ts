@@ -598,10 +598,6 @@ Participation is application-based and limited to 150–200 selected participant
     ],
     relatedLinks: [
       {
-        label: "Official Singularity 2.0 WhatsApp Community",
-        url: "https://chat.whatsapp.com/CXOhrxLdgsX3rErHCKHqr9",
-      },
-      {
         label: "Venue Location — KCCEMSR, Thane East (Google Maps)",
         url: "https://maps.app.goo.gl/Cs4re1j447F1CWAY7",
       },

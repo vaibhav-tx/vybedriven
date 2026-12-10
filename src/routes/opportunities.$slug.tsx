@@ -999,6 +999,11 @@ function OpportunityDetails() {
                     <Users className="size-3 text-neon" /> 2,000+ Registrations
                   </span>
                 )}
+                {item.slug === "singularity-2-kccemsr-2027" && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    <Users className="size-3 text-neon" /> 400+ Registrations
+                  </span>
+                )}
               </div>
               <p className="mt-6 text-sm font-semibold text-neon">{item.tag.toUpperCase()}</p>
               <h1 className="mt-2 text-5xl lg:text-6xl font-extrabold leading-tight break-words">{item.title}</h1>
@@ -1223,9 +1228,11 @@ function OpportunityDetails() {
                   <span className="font-semibold text-foreground text-right font-mono">
                     {item.slug === "quasar-5-international-hackathon-2027"
                       ? "1000+"
-                      : regCount > 0
-                        ? `${regCount} registered`
-                        : "1000+"}
+                      : item.slug === "singularity-2-kccemsr-2027"
+                        ? "400+"
+                        : regCount > 0
+                          ? `${regCount} registered`
+                          : "1000+"}
                   </span>
                 </div>
               </div>
@@ -1482,7 +1489,7 @@ function OpportunityDetails() {
                     <Icon className="size-5 text-neon" />
                     <p className="mt-3 text-xs font-semibold text-muted-foreground">{label}</p>
                     <p className="mt-1 text-sm font-semibold break-words leading-tight">{value}</p>
-                    {item.slug === "singularity-2-kccemsr-2027" && label === "Location" && (
+                    {item.slug === "singularity-2-kccemsr-2027" && label === "Format" && (
                       <a
                         href="https://maps.app.goo.gl/Cs4re1j447F1CWAY7"
                         target="_blank"
@@ -2555,18 +2562,17 @@ function OpportunityDetails() {
                                 <Lock className="size-4 text-amber-400 shrink-0" />
                                 <span className="truncate">See Problem Statement</span>
                               </button>
-                              {item.groupUrl && (
-                                <a
-                                  href={item.groupUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-emerald-500/45 bg-emerald-500/10 px-4 py-3 text-xs font-bold text-emerald-400 hover:border-emerald-400 hover:bg-emerald-500/20 transition overflow-hidden"
-                                >
-                                  <MessageCircle className="size-4 text-emerald-400 shrink-0" />
-                                  <span className="truncate">{item.groupLabel ?? "Join WhatsApp Group"}</span>
-                                  <ExternalLink className="size-3.5 shrink-0 opacity-80" />
-                                </a>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  toast.info("WhatsApp Group Locked — Register or join a team to unlock the official group link!");
+                                  handleRegisterClick();
+                                }}
+                                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer overflow-hidden"
+                              >
+                                <Lock className="size-4 text-amber-400 shrink-0" />
+                                <span className="truncate">Official WhatsApp Group (Register to Unlock)</span>
+                              </button>
                             </div>
                           )}
                         </>
@@ -2839,16 +2845,18 @@ function OpportunityDetails() {
                     )}
                   </div>
 
-                  {item.slug === "singularity-2-kccemsr-2027" && item.groupUrl && (
-                    <a
-                      href={item.groupUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/10 px-3 py-2 text-[11px] font-bold text-emerald-400 hover:bg-emerald-500/20 transition"
+                  {item.slug === "singularity-2-kccemsr-2027" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toast.info("WhatsApp Group Locked — Register or join a team to unlock the official group link!");
+                        handleRegisterClick();
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] font-bold text-amber-300 hover:bg-amber-500/20 transition cursor-pointer"
                     >
-                      <MessageCircle className="size-3.5 text-emerald-400 shrink-0" />
-                      <span className="truncate">{item.groupLabel || "Join Official WhatsApp Group"}</span>
-                    </a>
+                      <Lock className="size-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">WhatsApp Group (Register to Unlock)</span>
+                    </button>
                   )}
 
                   {!user && (
