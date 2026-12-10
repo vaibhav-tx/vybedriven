@@ -586,7 +586,7 @@ Participation is application-based and limited to 150–200 selected participant
     registrationDeadline: "Dec 20, 2026 · 12:00 AM IST",
     eligibility: "Undergraduate Engineering Students (No coding experience needed · Teams of 2–4 Members)",
     teamSize: "2–4 Members",
-    fee: "Free to Register (₹1,000/team if shortlisted)",
+    fee: "Free to Register for First Round",
     status: "Registration open",
     groupUrl: "https://chat.whatsapp.com/CXOhrxLdgsX3rErHCKHqr9",
     groupLabel: "Join Singularity 2.0 WhatsApp Group",
