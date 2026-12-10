@@ -1185,11 +1185,23 @@ function OpportunityDetails() {
                     Location
                   </span>
                   <span className="font-semibold text-foreground text-right leading-tight max-w-[240px]">
-                    {item.slug === "quasar-5-international-hackathon-2027"
-                      ? "Vasantdada Patil Pratishthan's College of Engineering and Visual Arts, Mumbai, Maharashtra"
-                      : item.slug === "singularity-2-kccemsr-2027"
-                        ? "KCCEMSR (Manpada Off-Campus), Thane West"
-                        : item.location}
+                    {item.slug === "quasar-5-international-hackathon-2027" ? (
+                      "Vasantdada Patil Pratishthan's College of Engineering and Visual Arts, Mumbai, Maharashtra"
+                    ) : item.slug === "singularity-2-kccemsr-2027" ? (
+                      <span className="inline-flex flex-col items-end gap-0.5">
+                        <span>KCCEMSR, Thane East</span>
+                        <a
+                          href="https://maps.app.goo.gl/Cs4re1j447F1CWAY7"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-neon hover:underline"
+                        >
+                          Open Google Maps <ExternalLink className="size-3 shrink-0" />
+                        </a>
+                      </span>
+                    ) : (
+                      item.location
+                    )}
                   </span>
                 </div>
 
@@ -1470,6 +1482,17 @@ function OpportunityDetails() {
                     <Icon className="size-5 text-neon" />
                     <p className="mt-3 text-xs font-semibold text-muted-foreground">{label}</p>
                     <p className="mt-1 text-sm font-semibold break-words leading-tight">{value}</p>
+                    {item.slug === "singularity-2-kccemsr-2027" && label === "Location" && (
+                      <a
+                        href="https://maps.app.goo.gl/Cs4re1j447F1CWAY7"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-neon hover:underline"
+                      >
+                        <MapPin className="size-3.5 shrink-0" />
+                        <span>View Venue on Google Maps ↗</span>
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>
@@ -2551,19 +2574,7 @@ function OpportunityDetails() {
                     )}
 
                     {/* Clean Sign In / Login Option ONLY for unauthenticated visitors */}
-                    {item.slug === "singularity-2-kccemsr-2027" && item.groupUrl && (
-                    <a
-                      href={item.groupUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/10 px-3 py-2 text-[11px] font-bold text-emerald-400 hover:bg-emerald-500/20 transition"
-                    >
-                      <MessageCircle className="size-3.5 text-emerald-400 shrink-0" />
-                      <span className="truncate">{item.groupLabel || "Join Official WhatsApp Group"}</span>
-                    </a>
-                  )}
-
-                  {!user && (
+                    {!user && (
                       <div className="text-center pt-1">
                         <Link
                           to="/auth"
@@ -2584,6 +2595,22 @@ function OpportunityDetails() {
                     <p>
                       <span className="font-semibold text-foreground">Listing Notice:</span> This event is officially hosted on <span className="font-semibold text-foreground">{externalPlatform}</span>. Vybe Driven has listed this opportunity for builder community discovery; registrations and event proceedings are handled on {externalPlatform}.
                     </p>
+                  </div>
+                )}
+
+                {/* Singularity Venue Maps Link */}
+                {item.slug === "singularity-2-kccemsr-2027" && (
+                  <div className="mt-5 border-t border-border pt-4">
+                    <p className="text-xs font-semibold text-muted-foreground">VENUE LOCATION</p>
+                    <a
+                      href="https://maps.app.goo.gl/Cs4re1j447F1CWAY7"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-neon hover:underline"
+                    >
+                      <MapPin className="size-4 shrink-0" />
+                      <span>KCCEMSR, Thane East (Google Maps) ↗</span>
+                    </a>
                   </div>
                 )}
 

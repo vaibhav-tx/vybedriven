@@ -260,9 +260,9 @@ function Events() {
     featuredSingularity && {
       item: featuredSingularity,
       isPrimary: true,
-      eyebrow: "24H OFFLINE HACKATHON · THANE, MUMBAI",
+      eyebrow: "24H OFFLINE HACKATHON · THANE EAST, MUMBAI",
       partnerBadge: "Powered: Vybe Driven",
-      locationLabel: `${featuredSingularity.format} · Thane West, Mumbai`,
+      locationLabel: `${featuredSingularity.format} · Thane East, Mumbai`,
       dateLabel: "16–17 Jan 2027",
       prizeSubLabel: "Cash Prize Pool",
       highlightsHeading: "Key Highlights:",

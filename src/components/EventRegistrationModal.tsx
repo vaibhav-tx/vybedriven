@@ -2050,7 +2050,7 @@ Platform Support: vybedriven@gmail.com
                       <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">
                         {opportunity.format} ·{" "}
                         {opportunity.slug === "singularity-2-kccemsr-2027"
-                          ? "KCCEMSR, Thane West"
+                          ? "KCCEMSR, Thane East"
                           : opportunity.slug === "quasar-5-international-hackathon-2027"
                             ? "VPPCOE, Mumbai"
                             : opportunity.location}
@@ -2204,7 +2204,7 @@ Platform Support: vybedriven@gmail.com
                           </div>
                         ) : null}
                         <div className="flex items-center justify-between text-muted-foreground pt-1">
-                          <span>2. 24-Hour Offline Hackathon — Thane West</span>
+                          <span>2. 24-Hour Offline Hackathon — Thane East</span>
                           <span className="text-[11px] font-mono text-foreground font-semibold">16–17 Jan 2027</span>
                         </div>
                       </>

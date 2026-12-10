@@ -530,7 +530,7 @@ Participation is application-based and limited to 150–200 selected participant
       "National-level 24-hour offline hackathon by K.C. College of Engineering & Management Studies & Research (KCCEMSR), Thane, Powered by Vybe Driven. Step across the event horizon across 4 tracks: AI-Enabled Hardware, Health & Emergency Services, Financial Intelligence (FinTech), and Environmental Innovation for a ₹50,000 cash prize pool.",
     date: "Jan 16, 2027, 10:00 AM – Jan 17, 2027, 12:00 PM IST",
     location:
-      "K.C. College of Engineering & Management Studies & Research (Manpada Off-Campus), Excelssior Education Complex, Near Shri Satya Shankar Residency, Manpada, Thane West, Maharashtra 400610, India",
+      "K.C. College of Engineering & Management Studies & Research (KCCEMSR), Thane East, Maharashtra, India",
     format: "In person",
     prize: "₹50,000",
     perks: [
@@ -572,9 +572,9 @@ Participation is application-based and limited to 150–200 selected participant
       {
         icon: "coffee",
         emoji: "🏛️",
-        title: "KCCEMSR Thane Off-Campus",
+        title: "KCCEMSR Thane East Campus",
         description:
-          "Hosted by E-Cell KCCEMSR (IIC & RnD Cell) at Manpada, Thane West — no prior coding experience needed!",
+          "Hosted by E-Cell KCCEMSR (IIC & RnD Cell) at Thane East — no prior coding experience needed!",
       },
     ],
     image: "/events/singularity-2-banner.jpg",
@@ -601,6 +601,10 @@ Participation is application-based and limited to 150–200 selected participant
         label: "Official Singularity 2.0 WhatsApp Community",
         url: "https://chat.whatsapp.com/CXOhrxLdgsX3rErHCKHqr9",
       },
+      {
+        label: "Venue Location — KCCEMSR, Thane East (Google Maps)",
+        url: "https://maps.app.goo.gl/Cs4re1j447F1CWAY7",
+      },
     ],
     overview: `Welcome to Singularity 2.0, the premier national-level hackathon where the conventional rules of technology break down!
 
@@ -613,7 +617,7 @@ What to Expect at Singularity:
 • Elite Collaboration: Form cross-disciplinary teams to tackle real-world bottlenecks.
 • Expert Mentorship: Get real-time guidance from industry experts.
 • Production-Ready Builds: Transform ambitious concepts into fully functional prototypes.
-• Food & Stay Provided: Complete hospitality at KCCEMSR Manpada Off-Campus, Thane West during the offline finale.
+• Food & Stay Provided: Complete hospitality at KCCEMSR, Thane East during the offline finale.
 
 Participation Fee:
 Singularity 2.0 is free to register online. Shortlisted teams proceeding to the offline hackathon will be required to pay a ₹1,000 participation fee per team, irrespective of team size.
@@ -662,9 +666,9 @@ Prepare to disrupt the status quo, engineer without constraints, and build the i
         dateBadge: "Jan 16",
         date: "16 Jan 27, 10:00 AM IST → 17 Jan 27, 12:00 PM IST",
         description:
-          "The final journey begins! Selected teams come together at K.C. College of Engineering & Management Studies & Research (Manpada Off-Campus), Thane West to build, collaborate, experiment, and turn their ideas into working solutions during the 24-hour offline finale.",
+          "The final journey begins! Selected teams come together at K.C. College of Engineering & Management Studies & Research (KCCEMSR), Thane East to build, collaborate, experiment, and turn their ideas into working solutions during the 24-hour offline finale.",
         bullets: [
-          "24-hour offline building sprint at KCCEMSR Manpada Off-Campus, Thane West (Food & stay provided).",
+          "24-hour offline building sprint at KCCEMSR, Thane East (Food & stay provided). Google Maps: https://maps.app.goo.gl/Cs4re1j447F1CWAY7",
           "Shortlisted teams pay a ₹1,000 participation fee per team (irrespective of team size) to confirm their offline finale slot.",
           "Live mentorship from industry experts followed by final prototype demonstrations and jury evaluation.",
         ],
