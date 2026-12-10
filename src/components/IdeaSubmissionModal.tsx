@@ -37,9 +37,7 @@ export const QUASAR_PPT_TEMPLATE_PS5 = "https://docs.google.com/presentation/d/1
 export const SINGULARITY_PPT_DRIVE_URL = "https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing";
 
 export const QUASAR_PROBLEM_STATEMENTS = [
-  "FINTECH – AI-Powered Debt Collections Platform for Banks and NBFCs",
   "WASTE MANAGEMENT – AI-Powered IoT-Enabled Smart Dustbin & Decentralized Organic Waste-to-Compost Platform",
-  "EDTECH – Agentic Placement Intelligence Platform",
   "VIBRATION ENERGY HARVESTING – Vibration-Powered Supply for Low-Energy Truck Electronics",
   "DESIGN & BRANDING – Unified Campus Brand Identity & Wayfinding System – Redesigning VPPCOE&VA",
 ];
@@ -380,6 +378,11 @@ export function IdeaSubmissionModal({
                     ? "Select your chosen Singularity 2.0 track. Use Problem Statement 1 and the official PPT template from the Drive folder below."
                     : "Select the Problem Statement your team has chosen. Your PPT and Pitch Video submission must be based on the selected Problem Statement."}
                 </p>
+                {!isSingularity && (
+                  <p className="mt-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-medium text-amber-300">
+                    Note: Submissions for FinTech and EdTech tracks are now closed.
+                  </p>
+                )}
               </div>
             ) : (
               <div>

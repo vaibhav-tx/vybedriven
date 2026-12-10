@@ -824,6 +824,7 @@ Key Highlights:
         description:
           "In the first round of Quasar 5.0, registered squads submit their PowerPoint presentation deck outlining their proposed solutions & approaches to the selected problem statement directly through Vybe Driven.",
         bullets: [
+          "Track Update — FinTech & EdTech Closed: Submissions for the FinTech and EdTech problem statements have now closed. Active tracks open for submission are Waste Management, Vibration Energy Harvesting, and Design & Branding.",
           "PS05 – Design & Branding Only: Participants requiring the college or floor blueprint must email quasar@pvppcoe.ac.in to request it.",
           "Submitted directly via Vybe Driven: The online PPT submission portal activates directly on this website once your squad has at least 2 members registered (teams of 2–4 members).",
           "Team Submissions: Once a minimum of 2 members join the squad, any team member (or team leader) can submit or update the PowerPoint deck through Vybe Driven.",
