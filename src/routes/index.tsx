@@ -206,42 +206,43 @@ function Partners() {
 }
 
 const HOMEPAGE_PRIORITY: Record<string, number> = {
-  // Grid Priority: Start with Luminar Creators Award, followed by Top Hackathons & Challenges
-  "supernova-2026-quantumhack": 1,
-  "luminar-creators-award-2027": 2,
-  "beyond-9to5-buildathon-bengaluru-2026": 3,
-  "beyond-9to5-buildathon-mumbai-2026": 4,
-  "code-relay-5-iit-bhubaneswar": 5,
-  "apify-ai-tools-that-earn-bangalore-2026": 6,
-  "lighthouse-hackathon-chandigarh-university-2027": 7,
-  "hacksprint-3-kahe-coimbatore": 8,
-  "skysparks-boeing-techkriti-iit-kanpur-2027": 9,
-  "shaastra-ctf-iit-madras-2027": 10,
-  "idea-competition-2026": 11,
+  // Grid Priority: Goa Buildathon takes the top grid spot, followed by Supernova & top challenges
+  "goa-buildathon-2027": 1,
+  "supernova-2026-quantumhack": 2,
+  "luminar-creators-award-2027": 3,
+  "beyond-9to5-buildathon-bengaluru-2026": 4,
+  "beyond-9to5-buildathon-mumbai-2026": 5,
+  "code-relay-5-iit-bhubaneswar": 6,
+  "apify-ai-tools-that-earn-bangalore-2026": 7,
+  "lighthouse-hackathon-chandigarh-university-2027": 8,
+  "hacksprint-3-kahe-coimbatore": 9,
+  "skysparks-boeing-techkriti-iit-kanpur-2027": 10,
+  "shaastra-ctf-iit-madras-2027": 11,
+  "idea-competition-2026": 12,
   // Top Meetups & Summits
-  "semiconductor-deep-dive-hackerfab-mumbai": 11,
-  "mumbai-community-year-end-meet-ai-agents": 12,
-  "nerds-winter-of-code-paytm-noida-2026": 13,
-  "designmyx-26-myntra-bangalore": 14,
-  "bangalore-product-mixer-product-reactor": 15,
-  "unboxed-reimagining-stem-education-mumbai": 16,
-  "lovable-builders-in-bangalore-2026": 17,
-  "the-big-aaaart-club-delhi-2026": 18,
-  "paranormal-real-or-not-philosophical-discussion": 19,
+  "semiconductor-deep-dive-hackerfab-mumbai": 13,
+  "mumbai-community-year-end-meet-ai-agents": 14,
+  "nerds-winter-of-code-paytm-noida-2026": 15,
+  "designmyx-26-myntra-bangalore": 16,
+  "bangalore-product-mixer-product-reactor": 17,
+  "unboxed-reimagining-stem-education-mumbai": 18,
+  "lovable-builders-in-bangalore-2026": 19,
+  "the-big-aaaart-club-delhi-2026": 20,
+  "paranormal-real-or-not-philosophical-discussion": 21,
 };
 
 function Events() {
   const [f, setF] = useState<HomeFilter>("All");
+  const featuredSingularity = opportunities.find((item) => item.slug === "singularity-2-kccemsr-2027");
   const featuredQuasar = opportunities.find((item) => item.slug === "quasar-5-international-hackathon-2027");
-  const featuredGoa = opportunities.find((item) => item.slug === "goa-buildathon-2027");
   const list = useMemo(() => {
     return opportunities
       .filter((item) => {
         if (item.status === "Past event") return false;
         // Do not duplicate the top featured hackathons in the home page grid below
         if (
-          item.slug === "quasar-5-international-hackathon-2027" ||
-          item.slug === "goa-buildathon-2027"
+          item.slug === "singularity-2-kccemsr-2027" ||
+          item.slug === "quasar-5-international-hackathon-2027"
         ) {
           return false;
         }
@@ -254,6 +255,38 @@ function Events() {
       })
       .slice(0, 18);
   }, [f]);
+
+  const featuredCards = [
+    featuredSingularity && {
+      item: featuredSingularity,
+      isPrimary: true,
+      eyebrow: "24H OFFLINE HACKATHON · THANE, MUMBAI",
+      partnerBadge: "Powered: Vybe Driven",
+      locationLabel: `${featuredSingularity.format} · Thane West, Mumbai`,
+      dateLabel: "16–17 Jan 2027",
+      prizeSubLabel: "Cash Prize Pool",
+      highlightsHeading: "Key Highlights:",
+    },
+    featuredQuasar && {
+      item: featuredQuasar,
+      isPrimary: false,
+      eyebrow: "36H OFFLINE HACKATHON · SION, MUMBAI",
+      partnerBadge: "Co-Powered: Vybe Driven",
+      locationLabel: `${featuredQuasar.format} · Sion, Mumbai`,
+      dateLabel: "23–24 Jan 2027",
+      prizeSubLabel: "Cash Prize Pool",
+      highlightsHeading: "Key Highlights:",
+    },
+  ].filter(Boolean) as Array<{
+    item: NonNullable<typeof featuredQuasar>;
+    isPrimary: boolean;
+    eyebrow: string;
+    partnerBadge: string;
+    locationLabel: string;
+    dateLabel: string;
+    prizeSubLabel: string;
+    highlightsHeading: string;
+  }>;
 
   return (
     <section id="events" className="mx-auto max-w-[1200px] scroll-mt-28 px-4 sm:px-6 py-10 sm:py-14">
@@ -273,201 +306,104 @@ function Events() {
         </div>
       </Reveal>
 
-      {/* Primary Featured Hackathon: Quasar 5.0 (VPPCOE & VA Sion, Mumbai) */}
-      {featuredQuasar && (f === "All" || f === "Hackathons") && (
-        <Reveal className="mt-6 sm:mt-10">
-          <article className="group grid overflow-hidden rounded-2xl sm:rounded-3xl border border-neon/40 bg-surface shadow-glow md:grid-cols-[0.95fr_1.05fr]">
-            <div className="relative flex items-center justify-center overflow-hidden bg-black/80 p-3 sm:p-6 min-h-[160px] sm:min-h-[240px] md:min-h-[460px]">
-              <img
-                src={featuredQuasar.image}
-                alt={featuredQuasar.title}
-                loading="eager"
-                width={969}
-                height={1024}
-                className="h-full max-h-[180px] sm:max-h-[240px] md:max-h-[460px] w-auto max-w-full object-contain transition duration-700 group-hover:scale-[1.02]"
-              />
-              <div className="pointer-events-none absolute inset-0 hidden md:block bg-gradient-to-r from-transparent via-transparent to-surface/80" />
-              <span className="absolute left-3 top-3 sm:left-5 sm:top-5 rounded-full bg-neon px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-black text-primary-foreground shadow-glow">
-                FEATURED
-              </span>
-            </div>
-            <div className="flex flex-col justify-center p-3.5 sm:p-8 md:p-10 min-w-0 w-full overflow-hidden">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="text-[10px] sm:text-xs font-semibold tracking-wider text-neon shrink-0">
-                  36H OFFLINE HACKATHON · SION, MUMBAI
-                </span>
-                <span className="rounded-full border border-neon/40 bg-neon/10 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-neon shrink-0">
-                  Co-Powered: Vybe Driven
+      {/* Featured Hackathons: #1 Singularity 2.0, #2 Quasar 5.0 */}
+      {(f === "All" || f === "Hackathons") &&
+        featuredCards.map(({ item, isPrimary, eyebrow, partnerBadge, locationLabel, dateLabel, prizeSubLabel, highlightsHeading }) => (
+          <Reveal key={item.slug} className={isPrimary ? "mt-6 sm:mt-10" : "mt-4 sm:mt-8"}>
+            <article className={`group grid overflow-hidden rounded-2xl sm:rounded-3xl border bg-surface md:grid-cols-[0.95fr_1.05fr] ${isPrimary ? "border-neon/40 shadow-glow" : "border-neon/25 shadow-glow-soft"}`}>
+              <div className={`relative flex items-center justify-center overflow-hidden p-3 sm:p-6 min-h-[160px] sm:min-h-[240px] md:min-h-[460px] ${isPrimary ? "bg-black/80" : "bg-black/60"}`}>
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  loading={isPrimary ? "eager" : "lazy"}
+                  width={969}
+                  height={1024}
+                  className="h-full max-h-[180px] sm:max-h-[240px] md:max-h-[460px] w-auto max-w-full object-contain transition duration-700 group-hover:scale-[1.02]"
+                />
+                <div className="pointer-events-none absolute inset-0 hidden md:block bg-gradient-to-r from-transparent via-transparent to-surface/80" />
+                <span className={`absolute left-3 top-3 sm:left-5 sm:top-5 rounded-full bg-neon px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-black text-primary-foreground ${isPrimary ? "shadow-glow" : "shadow-glow-soft"}`}>
+                  FEATURED
                 </span>
               </div>
-              <h3 className="mt-1.5 sm:mt-3 text-lg min-[400px]:text-xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-snug break-words">
-                {featuredQuasar.title}
-              </h3>
-              {/* Description: Hidden on mobile to keep card compact */}
-              <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed hidden md:block">
-                {featuredQuasar.description}
-              </p>
-              <div className="mt-2.5 sm:mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 rounded-xl sm:rounded-2xl border border-neon/30 bg-surface-2/60 p-2.5 sm:p-4 min-w-0">
-                <div className="space-y-1 sm:space-y-1.5 text-xs sm:text-sm min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-[11px] sm:text-xs">
-                    <span className="inline-flex items-center gap-1 shrink-0">
-                      <Globe className="size-3.5 text-neon shrink-0" />
-                      <span>{featuredQuasar.format} · Sion, Mumbai</span>
-                    </span>
-                    <span className="text-border shrink-0">·</span>
-                    <span className="inline-flex items-center gap-1 shrink-0">
-                      <Calendar className="size-3.5 text-neon shrink-0" />
-                      <span>23–24 Jan 2027</span>
-                    </span>
+              <div className="flex flex-col justify-center p-3.5 sm:p-8 md:p-10 min-w-0 w-full overflow-hidden">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span className="text-[10px] sm:text-xs font-semibold tracking-wider text-neon shrink-0">
+                    {eyebrow}
+                  </span>
+                  <span className="rounded-full border border-neon/40 bg-neon/10 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-neon shrink-0">
+                    {partnerBadge}
+                  </span>
+                </div>
+                <h3 className="mt-1.5 sm:mt-3 text-lg min-[400px]:text-xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-snug break-words">
+                  {item.title}
+                </h3>
+                {/* Description: Hidden on mobile to keep card compact */}
+                <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed hidden md:block">
+                  {item.description}
+                </p>
+                <div className="mt-2.5 sm:mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 rounded-xl sm:rounded-2xl border border-neon/30 bg-surface-2/60 p-2.5 sm:p-4 min-w-0">
+                  <div className="space-y-1 sm:space-y-1.5 text-xs sm:text-sm min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-[11px] sm:text-xs">
+                      <span className="inline-flex items-center gap-1 shrink-0">
+                        <Globe className="size-3.5 text-neon shrink-0" />
+                        <span>{locationLabel}</span>
+                      </span>
+                      <span className="text-border shrink-0">·</span>
+                      <span className="inline-flex items-center gap-1 shrink-0">
+                        <Calendar className="size-3.5 text-neon shrink-0" />
+                        <span>{dateLabel}</span>
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 sm:gap-2 font-bold text-foreground text-xs sm:text-sm pt-0.5">
+                      <Trophy className="size-3.5 sm:size-4 text-amber-400 shrink-0" />
+                      <span className="text-amber-400 font-mono font-black text-sm sm:text-base">{item.prize}</span>
+                      <span className="text-amber-300/80 font-normal text-[11px] sm:text-xs">{prizeSubLabel}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 font-bold text-foreground text-xs sm:text-sm pt-0.5">
-                    <Trophy className="size-3.5 sm:size-4 text-amber-400 shrink-0" />
-                    <span className="text-amber-400 font-mono font-black text-sm sm:text-base">{featuredQuasar.prize}</span>
-                    <span className="text-amber-300/80 font-normal text-[11px] sm:text-xs">Cash Prize Pool</span>
+                  <div className="relative shrink-0 hidden md:flex items-center justify-center">
+                    <img
+                      src="/events/golden-star-trophy.png"
+                      alt="Golden Star Trophy"
+                      className="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_4px_16px_rgba(250,204,21,0.4)]"
+                    />
                   </div>
                 </div>
-                <div className="relative shrink-0 hidden md:flex items-center justify-center">
-                  <img
-                    src="/events/golden-star-trophy.png"
-                    alt="Golden Star Trophy"
-                    className="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_4px_16px_rgba(250,204,21,0.4)]"
-                  />
-                </div>
-              </div>
-              {/* Highlights: Hidden on mobile, shown on desktop */}
-              {featuredQuasar.perks && featuredQuasar.perks.length > 0 && (
-                <div className="mt-5 pt-4 border-t border-border/70 hidden md:block">
-                  <p className="text-[11px] font-semibold tracking-wider uppercase text-neon mb-2.5">Key Highlights:</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {featuredQuasar.perks.slice(0, 4).map((p) => (
-                      <div key={p.title} className="flex items-center gap-2 rounded-xl border border-border/70 bg-surface-2/70 px-2.5 py-1.5 text-xs text-foreground">
-                        <span className="text-base shrink-0 select-none">{p.emoji}</span>
-                        <span className="font-semibold truncate">{p.title}</span>
-                      </div>
-                    ))}
+                {/* Highlights: Hidden on mobile, shown on desktop */}
+                {item.perks && item.perks.length > 0 && (
+                  <div className="mt-5 pt-4 border-t border-border/70 hidden md:block">
+                    <p className="text-[11px] font-semibold tracking-wider uppercase text-neon mb-2.5">{highlightsHeading}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {item.perks.slice(0, 4).map((p) => (
+                        <div key={p.title} className="flex items-center gap-2 rounded-xl border border-border/70 bg-surface-2/70 px-2.5 py-1.5 text-xs text-foreground">
+                          <span className="text-base shrink-0 select-none">{p.emoji}</span>
+                          <span className="font-semibold truncate">{p.title}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-              <div className="mt-3.5 sm:mt-8 flex flex-row gap-2 sm:gap-3 w-full">
-                <Link
-                  to="/opportunities/$slug"
-                  params={{ slug: featuredQuasar.slug }}
-                  search={{ register: "1" }}
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-full bg-gradient-brand px-3 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-bold text-primary-foreground transition hover:brightness-110 hover:shadow-glow min-w-0"
-                >
-                  <span className="truncate">Register Now</span>
-                  <ArrowRight className="size-3.5 sm:size-4 shrink-0" />
-                </Link>
-                <Link
-                  to="/opportunities/$slug"
-                  params={{ slug: featuredQuasar.slug }}
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-full border border-neon/40 bg-surface/80 px-3 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-neon transition hover:border-neon hover:bg-neon/15 min-w-0"
-                >
-                  <span className="truncate">Details →</span>
-                </Link>
-              </div>
-            </div>
-          </article>
-        </Reveal>
-      )}
-
-      {/* Featured Hackathon: Goa Buildathon '27 */}
-      {featuredGoa && (f === "All" || f === "Hackathons") && (
-        <Reveal className="mt-4 sm:mt-8">
-          <article className="group grid overflow-hidden rounded-2xl sm:rounded-3xl border border-neon/25 bg-surface shadow-glow-soft md:grid-cols-[0.95fr_1.05fr]">
-            <div className="relative flex items-center justify-center overflow-hidden bg-black/60 p-3 sm:p-6 min-h-[160px] sm:min-h-[240px] md:min-h-[460px]">
-              <img
-                src={featuredGoa.image}
-                alt={featuredGoa.title}
-                loading="lazy"
-                width={969}
-                height={1024}
-                className="h-full max-h-[180px] sm:max-h-[240px] md:max-h-[460px] w-auto max-w-full object-contain transition duration-700 group-hover:scale-[1.02]"
-              />
-              <div className="pointer-events-none absolute inset-0 hidden md:block bg-gradient-to-r from-transparent via-transparent to-surface/80" />
-              <span className="absolute left-3 top-3 sm:left-5 sm:top-5 rounded-full bg-neon px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-xs font-bold text-primary-foreground shadow-glow-soft">
-                FEATURED
-              </span>
-            </div>
-            <div className="flex flex-col justify-center p-3.5 sm:p-8 md:p-10 min-w-0 w-full overflow-hidden">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span className="text-[10px] sm:text-xs font-semibold tracking-wider text-neon shrink-0">
-                  NATIONAL BUILD SPRINT · GOA
-                </span>
-                <span className="rounded-full border border-neon/40 bg-neon/10 px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold text-neon shrink-0">
-                  Platform: Vybe Driven
-                </span>
-              </div>
-              <h3 className="mt-1.5 sm:mt-3 text-lg min-[400px]:text-xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-snug break-words">
-                {featuredGoa.title}
-              </h3>
-              {/* Description: Hidden on mobile to keep card compact */}
-              <p className="mt-2.5 sm:mt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed hidden md:block">
-                {featuredGoa.description}
-              </p>
-              <div className="mt-2.5 sm:mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 rounded-xl sm:rounded-2xl border border-neon/30 bg-surface-2/60 p-2.5 sm:p-4 min-w-0">
-                <div className="space-y-1 sm:space-y-1.5 text-xs sm:text-sm min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground text-[11px] sm:text-xs">
-                    <span className="inline-flex items-center gap-1 shrink-0">
-                      <Globe className="size-3.5 text-neon shrink-0" />
-                      <span>{featuredGoa.format} · Goa, India</span>
-                    </span>
-                    <span className="text-border shrink-0">·</span>
-                    <span className="inline-flex items-center gap-1 shrink-0">
-                      <Calendar className="size-3.5 text-neon shrink-0" />
-                      <span>TBA 2027</span>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 font-bold text-foreground text-xs sm:text-sm pt-0.5">
-                    <Trophy className="size-3.5 sm:size-4 text-amber-400 shrink-0" />
-                    <span className="text-amber-400 font-mono font-black text-sm sm:text-base">{featuredGoa.prize}</span>
-                    <span className="text-amber-300/80 font-normal text-[11px] sm:text-xs">Prize Pool</span>
-                  </div>
-                </div>
-                <div className="relative shrink-0 hidden md:flex items-center justify-center">
-                  <img
-                    src="/events/golden-star-trophy.png"
-                    alt="Golden Star Trophy"
-                    className="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_4px_16px_rgba(250,204,21,0.4)]"
-                  />
+                )}
+                <div className="mt-3.5 sm:mt-8 flex flex-row gap-2 sm:gap-3 w-full">
+                  <Link
+                    to="/opportunities/$slug"
+                    params={{ slug: item.slug }}
+                    search={{ register: "1" }}
+                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-full bg-gradient-brand px-3 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-bold text-primary-foreground transition hover:brightness-110 hover:shadow-glow min-w-0"
+                  >
+                    <span className="truncate">Register Now</span>
+                    <ArrowRight className="size-3.5 sm:size-4 shrink-0" />
+                  </Link>
+                  <Link
+                    to="/opportunities/$slug"
+                    params={{ slug: item.slug }}
+                    className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-full border border-neon/40 bg-surface/80 px-3 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-neon transition hover:border-neon hover:bg-neon/15 min-w-0"
+                  >
+                    <span className="truncate">Details →</span>
+                  </Link>
                 </div>
               </div>
-              {/* Highlights: Hidden on mobile, shown on desktop */}
-              {featuredGoa.perks && featuredGoa.perks.length > 0 && (
-                <div className="mt-5 pt-4 border-t border-border/70 hidden md:block">
-                  <p className="text-[11px] font-semibold tracking-wider uppercase text-neon mb-2.5">What's in store for you:</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {featuredGoa.perks.slice(0, 4).map((p) => (
-                      <div key={p.title} className="flex items-center gap-2 rounded-xl border border-border/70 bg-surface-2/70 px-2.5 py-1.5 text-xs text-foreground">
-                        <span className="text-base shrink-0 select-none">{p.emoji}</span>
-                        <span className="font-semibold truncate">{p.title}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div className="mt-3.5 sm:mt-8 flex flex-row gap-2 sm:gap-3 w-full">
-                <Link
-                  to="/opportunities/$slug"
-                  params={{ slug: featuredGoa.slug }}
-                  search={{ register: "1" }}
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-full bg-gradient-brand px-3 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-bold text-primary-foreground transition hover:brightness-110 hover:shadow-glow min-w-0"
-                >
-                  <span className="truncate">Register Now</span>
-                  <ArrowRight className="size-3.5 sm:size-4 shrink-0" />
-                </Link>
-                <Link
-                  to="/opportunities/$slug"
-                  params={{ slug: featuredGoa.slug }}
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-full border border-neon/40 bg-surface/80 px-3 sm:px-6 py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-neon transition hover:border-neon hover:bg-neon/15 min-w-0"
-                >
-                  <span className="truncate">Details →</span>
-                </Link>
-              </div>
-            </div>
-          </article>
-        </Reveal>
-      )}
+            </article>
+          </Reveal>
+        ))}
 
       <div className="mt-6 sm:mt-8 grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((e, i) => (

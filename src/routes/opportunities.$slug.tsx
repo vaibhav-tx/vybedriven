@@ -46,7 +46,7 @@ import { useAuth } from "@/lib/auth";
 import { createBuilderAccount, signInBuilderAccount, getBuilderSession } from "@/lib/builder-auth";
 import { EventRegistrationModal } from "@/components/EventRegistrationModal";
 import { TeamManagementModal } from "@/components/TeamManagementModal";
-import { IdeaSubmissionModal } from "@/components/IdeaSubmissionModal";
+import { IdeaSubmissionModal, SINGULARITY_PPT_DRIVE_URL } from "@/components/IdeaSubmissionModal";
 import { isUserRegistered, getRegistrationCount, useEventRegistrations, isEventOrganizer, getUserRegistrations, mergeRemoteRegistrations, refreshUserRegistrationFromD1, type EventRegistration } from "@/data/events-store";
 import { formatExternalUrl, isInvalidPptLink } from "@/lib/utils";
 
@@ -403,7 +403,9 @@ function EventAuthGateDialog({
               <DialogDescription className="text-[11px] sm:text-xs text-muted-foreground truncate mt-0.5">
                 {item.slug === "quasar-5-international-hackathon-2027"
                   ? "VPPCOE & VA Mumbai"
-                  : item.organizer}
+                  : item.slug === "singularity-2-kccemsr-2027"
+                    ? "K.C. College of Engineering & Management Studies & Research, Thane"
+                    : item.organizer}
               </DialogDescription>
             </div>
           </div>
@@ -1085,7 +1087,9 @@ function OpportunityDetails() {
                   <p className="mt-1 text-xs text-muted-foreground leading-relaxed break-words">
                     {item.slug === "quasar-5-international-hackathon-2027"
                       ? "Vasantdada Patil Pratishthan's College of Engineering and Visual Arts, Mumbai, Maharashtra"
-                      : item.organizer}
+                      : item.slug === "singularity-2-kccemsr-2027"
+                        ? "KC College of Engineering and Management Studies and Research"
+                        : item.organizer}
                   </p>
                 </div>
 
@@ -1094,6 +1098,12 @@ function OpportunityDetails() {
                   <img
                     src="/events/quasar-5-logo.webp"
                     alt="Quasar 5.0"
+                    className="shrink-0 size-14 sm:size-16 rounded-xl object-contain border border-border/80 bg-black shadow-inner"
+                  />
+                ) : item.slug === "singularity-2-kccemsr-2027" ? (
+                  <img
+                    src="/events/singularity-2-logo.webp"
+                    alt="Singularity 2.0"
                     className="shrink-0 size-14 sm:size-16 rounded-xl object-contain border border-border/80 bg-black shadow-inner"
                   />
                 ) : (
@@ -1116,7 +1126,9 @@ function OpportunityDetails() {
                   <span className="font-semibold text-foreground text-right leading-tight max-w-[240px]">
                     {item.slug === "quasar-5-international-hackathon-2027"
                       ? "Vasantdada Patil Pratishthan's College of Engineering and Visual Arts, Mumbai, Maharashtra"
-                      : item.location}
+                      : item.slug === "singularity-2-kccemsr-2027"
+                        ? "K.C. College of Engineering & Management Studies & Research (Manpada Off-Campus), Thane West"
+                        : item.location}
                   </span>
                 </div>
 
@@ -1182,6 +1194,11 @@ function OpportunityDetails() {
                     36-Hour Hackathon
                   </span>
                 )}
+                {item.slug === "singularity-2-kccemsr-2027" && (
+                  <span className="rounded-full bg-surface-2 border border-border/80 px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                    24-Hour Hackathon · Applied AI
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -1200,7 +1217,7 @@ function OpportunityDetails() {
                       Squad Registered
                     </span>
                     <span className="text-xs font-bold text-neon font-mono">
-                      {userRegRecord?.teamName || (item.slug === "quasar-5-international-hackathon-2027" ? "Registered Squad" : "Squad Pass")}
+                      {userRegRecord?.teamName || (item.slug === "quasar-5-international-hackathon-2027" || item.slug === "singularity-2-kccemsr-2027" ? "Registered Squad" : "Squad Pass")}
                     </span>
                   </div>
 
@@ -1243,7 +1260,7 @@ function OpportunityDetails() {
                         >
                           <Sparkles className="size-3.5 mr-1.5" />
                           {userRegRecord?.submission?.pptUrl
-                            ? "View / Edit Round 1 PPT Deck ✓"
+                            ? "View Submitted PPT Entry ✓"
                             : "Submit Round 1 Idea (PPT) 🚀"}
                         </Button>
                       ) : item.slug === "quasar-5-international-hackathon-2027" ? (
@@ -1263,9 +1280,26 @@ function OpportunityDetails() {
                             <span className="truncate">Official PPT Format 📊 ↗</span>
                           </a>
                         </Button>
+                      ) : item.slug === "singularity-2-kccemsr-2027" ? (
+                        <Button
+                          type="button"
+                          asChild
+                          variant="outline"
+                          className="w-full rounded-xl border border-neon/50 bg-neon/10 text-neon font-bold text-xs py-3 hover:bg-neon hover:text-black transition"
+                        >
+                          <a
+                            href={SINGULARITY_PPT_DRIVE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center gap-1.5"
+                          >
+                            <Sparkles className="size-3.5 mr-1 text-neon shrink-0" />
+                            <span className="truncate">PS 1 &amp; Official PPT Template 📊 ↗</span>
+                          </a>
+                        </Button>
                       ) : null}
 
-                      {item.slug === "quasar-5-international-hackathon-2027" ? (
+                      {item.slug === "quasar-5-international-hackathon-2027" || item.slug === "singularity-2-kccemsr-2027" ? (
                         <Button
                           size="sm"
                           onClick={() => setTeamModalOpen(true)}
@@ -1417,7 +1451,7 @@ function OpportunityDetails() {
                               </div>
                             )}
 
-                            {/* Unstop-style PPT Template box in Stage card - EXCLUSIVELY for Quasar 5.0 */}
+                            {/* Unstop-style PPT Template box in Stage card - for Quasar 5.0 & Singularity 2.0 */}
                             {item.slug === "quasar-5-international-hackathon-2027" && index === 0 && (
                               <div className="mt-4 rounded-xl border border-neon/40 bg-neon/10 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-glow-soft">
                                 <div className="flex items-start gap-3">
@@ -1444,6 +1478,36 @@ function OpportunityDetails() {
                                 >
                                   <Sparkles className="size-3.5 text-black shrink-0" />
                                   <span>Open Official PPT Format (Slides) ↗</span>
+                                </a>
+                              </div>
+                            )}
+
+                            {item.slug === "singularity-2-kccemsr-2027" && index === 1 && (
+                              <div className="mt-4 rounded-xl border border-neon/40 bg-neon/10 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-glow-soft">
+                                <div className="flex items-start gap-3">
+                                  <div className="p-2 sm:p-2.5 rounded-xl bg-neon/20 border border-neon/30 text-neon shrink-0 mt-0.5">
+                                    <Sparkles className="size-4 sm:size-5 text-neon" />
+                                  </div>
+                                  <div>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <span className="text-xs sm:text-sm font-black text-foreground">Problem Statement 1 &amp; Official PPT Template</span>
+                                      <span className="rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
+                                        Google Drive
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                                      Access Problem Statement 1 and download the official Singularity 2.0 PPT template before Round 2 submission closes.
+                                    </p>
+                                  </div>
+                                </div>
+                                <a
+                                  href={SINGULARITY_PPT_DRIVE_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-neon px-4 py-2.5 text-xs font-black text-black hover:brightness-105 transition shadow-glow shrink-0"
+                                >
+                                  <Sparkles className="size-3.5 text-black shrink-0" />
+                                  <span>Open PS 1 &amp; PPT Template ↗</span>
                                 </a>
                               </div>
                             )}
@@ -1771,8 +1835,115 @@ function OpportunityDetails() {
                 {/* Already Registered Card */}
                 {isRegistered ? (
                   <div className="mt-5 space-y-4">
-                    {/* Unstop-Style Round 1: Idea Submission (PPT Round) Widget */}
-                    {item.slug === "quasar-5-international-hackathon-2027" ? (
+                    {/* Unstop-Style Round 1/2: Idea Submission (PPT Round) Widget */}
+                    {item.slug === "singularity-2-kccemsr-2027" ? (
+                      squadMemberCount >= 2 ? (
+                        <div className="rounded-2xl border-2 border-neon/50 bg-gradient-to-br from-neon/15 via-emerald-950/20 to-black p-4 shadow-glow-soft">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/50 bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                              <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Round 2 Live · Idea PPT Submission
+                            </span>
+                            <span className="text-[11px] text-muted-foreground font-mono">
+                              Deadline: 20 Dec 2026
+                            </span>
+                          </div>
+
+                          <h3 className="mt-2 text-base font-black text-foreground tracking-tight">
+                            Idea PPT Submission — Singularity 2.0
+                          </h3>
+                          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                            Submissions are live! Select your chosen track, use Problem Statement 1 &amp; the official PPT template, and submit before 20 Dec 2026.
+                          </p>
+
+                          <div className="mt-3.5 space-y-2.5">
+                            <a
+                              href={SINGULARITY_PPT_DRIVE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between gap-1.5 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition"
+                            >
+                              <span className="truncate">PS 1 &amp; Official PPT Template (Drive) 📊</span>
+                              <ExternalLink className="size-3.5 shrink-0" />
+                            </a>
+
+                            <Button
+                              type="button"
+                              onClick={() => setIdeaModalOpen(true)}
+                              className="w-full rounded-xl bg-neon text-primary-foreground font-black text-xs sm:text-sm py-2.5 shadow-glow hover:brightness-105"
+                            >
+                              {userRegRecord?.submission?.pptUrl ? (
+                                <>
+                                  <CheckCircle2 className="size-4 mr-1.5" />
+                                  View Submitted Entry ✓
+                                </>
+                              ) : (
+                                <>
+                                  <Sparkles className="size-4 mr-1.5" />
+                                  Submit Idea PPT 🚀
+                                </>
+                              )}
+                            </Button>
+
+                            {userRegRecord?.submission?.pptUrl && (
+                              <div className="flex items-center justify-between text-[11px] px-1 text-muted-foreground pt-0.5">
+                                <span className="text-emerald-400 font-bold truncate max-w-[190px]">
+                                  ✓ Submitted
+                                </span>
+                                {!isInvalidPptLink(userRegRecord.submission.pptUrl) ? (
+                                  <a
+                                    href={formatExternalUrl(userRegRecord.submission.pptUrl)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-neon hover:underline font-semibold inline-flex items-center gap-1"
+                                  >
+                                    Open Slides ↗
+                                  </a>
+                                ) : (
+                                  <span className="text-amber-400 font-semibold text-[10px]">
+                                    ⚠️ Invalid link
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-2 font-bold text-sm text-amber-300">
+                              <Lock className="size-4 text-amber-400 shrink-0" />
+                              <span>PPT Submission Locked (2+ Members Required)</span>
+                            </div>
+                            <span className="text-[11px] text-muted-foreground font-mono">
+                              Deadline: 20 Dec 2026
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-amber-200/90 leading-relaxed">
+                            Singularity 2.0 Idea PPT submission unlocks once your squad has at least 2 members (currently {squadMemberCount}/4). Invite a teammate using your team code (<strong>{userRegRecord?.teamCode || userRegRecord?.id}</strong>) to unlock submission!
+                          </p>
+                          <div className="mt-3.5 space-y-2">
+                            <a
+                              href={SINGULARITY_PPT_DRIVE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between gap-1.5 rounded-xl border border-neon/40 bg-neon/10 px-3 py-2 text-xs font-bold text-neon hover:bg-neon hover:text-black transition"
+                            >
+                              <span className="truncate">Preview PS 1 &amp; Official PPT Template 📊</span>
+                              <ExternalLink className="size-3.5 shrink-0" />
+                            </a>
+                            <Button
+                              size="sm"
+                              onClick={() => setTeamModalOpen(true)}
+                              className="w-full rounded-xl bg-amber-500 text-black font-extrabold text-xs hover:bg-amber-400 py-2.5"
+                            >
+                              <Users className="size-3.5 mr-1.5" />
+                              Invite Teammate to Unlock PPT Round
+                            </Button>
+                          </div>
+                        </div>
+                      )
+                    ) : item.slug === "quasar-5-international-hackathon-2027" ? (
                       squadMemberCount >= 2 ? (
                         <div className="rounded-2xl border-2 border-neon/50 bg-gradient-to-br from-neon/15 via-emerald-950/20 to-black p-4 shadow-glow-soft">
                           <div className="flex items-center justify-between">
@@ -2006,7 +2177,7 @@ function OpportunityDetails() {
                         </span>
                       </div>
 
-                      {item.slug === "quasar-5-international-hackathon-2027" ? (
+                      {item.slug === "quasar-5-international-hackathon-2027" || item.slug === "singularity-2-kccemsr-2027" ? (
                         <Button
                           size="sm"
                           onClick={() => setTeamModalOpen(true)}
@@ -2073,6 +2244,21 @@ function OpportunityDetails() {
                       )
                     )}
 
+                    {/* For Singularity 2.0, PS 1 & Official PPT Template Drive folder */}
+                    {item.slug === "singularity-2-kccemsr-2027" && (
+                      <div className="space-y-2">
+                        <a
+                          href={SINGULARITY_PPT_DRIVE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft"
+                        >
+                          <span className="truncate">▶ Singularity PS 1 &amp; PPT Template ◀</span>
+                          <ExternalLink className="size-3.5 shrink-0" />
+                        </a>
+                      </div>
+                    )}
+
                     {/* Official WhatsApp Community - EXCLUSIVE TO REGISTERED SQUADS & TEAMS */}
                     {item.groupUrl && (
                       <a
@@ -2130,7 +2316,7 @@ function OpportunityDetails() {
                             <span>Join Team with Code</span>
                           </Button>
 
-                          {/* For Quasar: Unregistered visitors can also view the official PPT format template */}
+                          {/* For Quasar & Singularity: Unregistered visitors can also view the official PPT format template */}
                           {item.slug === "quasar-5-international-hackathon-2027" && (
                             <a
                               href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
@@ -2140,6 +2326,17 @@ function OpportunityDetails() {
                             >
                               <Sparkles className="size-4 shrink-0" />
                               <span>Open Official PPT Format (Slides) ↗</span>
+                            </a>
+                          )}
+                          {item.slug === "singularity-2-kccemsr-2027" && (
+                            <a
+                              href={SINGULARITY_PPT_DRIVE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-neon/50 bg-neon/10 px-4 py-3 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft mt-1"
+                            >
+                              <Sparkles className="size-4 shrink-0" />
+                              <span>Open PS 1 &amp; PPT Template (Drive) ↗</span>
                             </a>
                           )}
                         </>
@@ -2210,11 +2407,13 @@ function OpportunityDetails() {
               <div className="inline-flex items-center gap-1.5 rounded-t-2xl border-t border-x border-neon/40 bg-[#030804] px-4 py-1 text-[11px] font-bold text-neon shadow-[0_-4px_12px_rgba(0,0,0,0.6)]">
                 <span className="size-1.5 rounded-full bg-neon animate-pulse" />
                 <span>
-                  {item.slug === "quasar-5-international-hackathon-2027"
-                    ? "1 Month Left"
-                    : item.slug === "goa-buildathon-2027"
-                      ? "2,000+ Joined"
-                      : "Registration Open"}
+                  {item.slug === "singularity-2-kccemsr-2027"
+                    ? "Closes 20 Dec"
+                    : item.slug === "quasar-5-international-hackathon-2027"
+                      ? "1 Month Left"
+                      : item.slug === "goa-buildathon-2027"
+                        ? "2,000+ Joined"
+                        : "Registration Open"}
                 </span>
               </div>
             </div>
@@ -2241,7 +2440,24 @@ function OpportunityDetails() {
                         className="rounded-xl border-neon/50 text-neon font-bold text-xs h-10 px-2 hover:bg-neon hover:text-black flex items-center justify-center gap-1.5"
                       >
                         <Sparkles className="size-3.5 shrink-0" />
-                        <span className="truncate">{userRegRecord?.submission?.pptUrl ? "Edit PPT" : "Submit PPT 🚀"}</span>
+                        <span className="truncate">{userRegRecord?.submission?.pptUrl ? "View PPT" : "Submit PPT 🚀"}</span>
+                      </Button>
+                    ) : item.slug === "singularity-2-kccemsr-2027" ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        asChild
+                        className="rounded-xl border-neon/50 text-neon font-bold text-xs h-10 px-2 hover:bg-neon hover:text-black flex items-center justify-center gap-1.5"
+                      >
+                        <a
+                          href={SINGULARITY_PPT_DRIVE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-1.5"
+                        >
+                          <Sparkles className="size-3.5 shrink-0" />
+                          <span className="truncate">PS 1 &amp; PPT 📊</span>
+                        </a>
                       </Button>
                     ) : item.slug === "quasar-5-international-hackathon-2027" ? (
                       <Button
@@ -2272,6 +2488,17 @@ function OpportunityDetails() {
                       </Button>
                     )}
                   </div>
+                  {item.slug === "singularity-2-kccemsr-2027" && (
+                    <a
+                      href={SINGULARITY_PPT_DRIVE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1.5 rounded-lg border border-neon/50 bg-neon/15 px-2.5 py-1.5 text-[11px] font-bold text-neon hover:bg-neon hover:text-black transition"
+                    >
+                      <span className="truncate">▶ Singularity PS 1 &amp; PPT Template ◀</span>
+                      <ExternalLink className="size-3 shrink-0" />
+                    </a>
+                  )}
                   {item.slug === "quasar-5-international-hackathon-2027" && (
                     squadMemberCount >= 2 ? (
                       <a

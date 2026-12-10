@@ -46,7 +46,7 @@ import {
   type TeammateDetail,
 } from "@/data/events-store";
 import { toast } from "sonner";
-import { IdeaSubmissionModal } from "@/components/IdeaSubmissionModal";
+import { IdeaSubmissionModal, SINGULARITY_PPT_DRIVE_URL } from "@/components/IdeaSubmissionModal";
 
 interface EventRegistrationModalProps {
   opportunity: Opportunity;
@@ -966,7 +966,9 @@ Platform Support: vybedriven@gmail.com
                 <DialogDescription className="text-[11px] sm:text-xs text-muted-foreground truncate mt-0.5">
                   {opportunity.slug === "quasar-5-international-hackathon-2027"
                     ? "VPPCOE & VA Mumbai · Powered by ATS & Unstop · Co-Powered by Vybe Driven"
-                    : opportunity.organizer}
+                    : opportunity.slug === "singularity-2-kccemsr-2027"
+                      ? "KCCEMSR Thane · IIC & RnD Cell · Powered by Vybe Driven"
+                      : opportunity.organizer}
                 </DialogDescription>
               </div>
             </div>
@@ -1968,15 +1970,15 @@ Platform Support: vybedriven@gmail.com
                 </div>
 
                 <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-                  {opportunity.slug === "quasar-5-international-hackathon-2027"
+                  {opportunity.slug === "quasar-5-international-hackathon-2027" || opportunity.slug === "singularity-2-kccemsr-2027"
                     ? <>💡 Teammates simply visit Vybe Driven, click <strong className="text-foreground">&quot;Join Team with Code&quot;</strong>, enter this code, and they&apos;ll instantly get verified on your squad roster!</>
                     : <>💡 Teammates simply visit Vybe Driven, click <strong className="text-foreground">&quot;Join Team with Code&quot;</strong>, enter this code, and they&apos;ll instantly get verified on your roster and unlock their official entry pass!</>}
                 </p>
               </div>
             )}
 
-            {/* Pass Lock Notice when team has fewer than 2 members - OMITTED FOR QUASAR */}
-            {opportunity.slug !== "quasar-5-international-hackathon-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 && (
+            {/* Pass Lock Notice when team has fewer than 2 members - OMITTED FOR QUASAR & SINGULARITY */}
+            {opportunity.slug !== "quasar-5-international-hackathon-2027" && opportunity.slug !== "singularity-2-kccemsr-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 && (
               <div className="rounded-2xl border-2 border-amber-500/50 bg-gradient-to-r from-amber-500/15 via-black to-amber-950/20 p-4 sm:p-5 text-left space-y-2 shadow-glow-soft">
                 <div className="flex items-center gap-2 text-amber-400 font-extrabold text-sm sm:text-base">
                   <Lock className="size-5 shrink-0" />
@@ -1990,7 +1992,7 @@ Platform Support: vybedriven@gmail.com
             )}
 
             {/* Official Pass / Registration Card */}
-            {opportunity.slug !== "quasar-5-international-hackathon-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 ? (
+            {opportunity.slug !== "quasar-5-international-hackathon-2027" && opportunity.slug !== "singularity-2-kccemsr-2027" && confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 ? (
               <div className="rounded-2xl border border-dashed border-border/80 bg-surface/50 p-6 text-center space-y-2 opacity-75">
                 <Lock className="size-8 text-amber-400 mx-auto" />
                 <h4 className="text-sm font-bold text-foreground">Digital Pass &amp; Entry Barcode Locked</h4>
@@ -2072,13 +2074,65 @@ Platform Support: vybedriven@gmail.com
                   </div>
                 )}
 
+                {/* Singularity 2.0 Official PS 1 & PPT Template Access */}
+                {opportunity.slug === "singularity-2-kccemsr-2027" && (
+                  <div className="border-t border-border/60 pt-3 space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-neon">
+                      Problem Statement 1 &amp; Official PPT Template
+                    </p>
+                    <a
+                      href={SINGULARITY_PPT_DRIVE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-xl border border-neon/50 bg-neon/15 px-3 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft"
+                    >
+                      <span>▶ Open PS 1 &amp; Official PPT Template (Drive) ◀</span>
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  </div>
+                )}
+
                 {/* What's Next Section */}
                 <div className="border-t border-border/60 pt-3 space-y-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-neon">
                     What&apos;s Next in {opportunity.title}?
                   </p>
                   <div className="rounded-xl bg-background/60 border border-border p-2.5 space-y-2 text-xs">
-                    {opportunity.slug === "quasar-5-international-hackathon-2027" ? (
+                    {opportunity.slug === "singularity-2-kccemsr-2027" ? (
+                      <>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-foreground">
+                            1. Idea PPT Submission (Via Vybe Driven)
+                          </span>
+                          <span className="rounded-full bg-neon/15 px-2 py-0.5 text-[10px] font-bold text-neon shrink-0">
+                            🟢 Live · Closes 20 Dec
+                          </span>
+                        </div>
+                        {confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) >= 2 ? (
+                          <div className="pt-1">
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => setIdeaModalOpen(true)}
+                              className="w-full rounded-xl bg-neon text-primary-foreground font-black text-xs py-2 shadow-glow hover:brightness-105"
+                            >
+                              <Sparkles className="size-3.5 mr-1" />
+                              {confirmedReg.submission?.pptUrl
+                                ? "View Submitted PPT Entry ✓"
+                                : "Submit Idea PPT Deck 🚀"}
+                            </Button>
+                          </div>
+                        ) : confirmedReg.teamType === "team" ? (
+                          <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-2 text-[11px] text-amber-300">
+                            🔒 Idea PPT submission unlocks once teammate #2 joins.
+                          </div>
+                        ) : null}
+                        <div className="flex items-center justify-between text-muted-foreground pt-1">
+                          <span>2. 24-Hour Offline Hackathon — Thane West</span>
+                          <span className="text-[11px] font-mono text-foreground font-semibold">16–17 Jan 2027</span>
+                        </div>
+                      </>
+                    ) : opportunity.slug === "quasar-5-international-hackathon-2027" ? (
                       <>
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-foreground">
@@ -2175,8 +2229,8 @@ Platform Support: vybedriven@gmail.com
                 </a>
               )}
 
-              {/* Only non-Quasar hackathons have offline venue passes */}
-              {opportunity.slug !== "quasar-5-international-hackathon-2027" && (
+              {/* Only non-Quasar/non-Singularity hackathons have offline venue passes */}
+              {opportunity.slug !== "quasar-5-international-hackathon-2027" && opportunity.slug !== "singularity-2-kccemsr-2027" && (
                 confirmedReg.teamType === "team" && (1 + (confirmedReg.teammates?.length || 0)) < 2 ? (
                   <Button
                     type="button"

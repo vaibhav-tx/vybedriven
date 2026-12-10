@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { d1Db, d1Query, clearD1QueryCache } from "@/integrations/d1/client";
 
 export const PRESET_EVENT_BANNERS = [
+  { id: "singularity", title: "Singularity 2.0 (KCCEMSR Thane)", image: "/events/singularity-2-banner.jpg" },
   { id: "quasar", title: "Quasar 5.0 (VPPCOE & VA)", image: "/events/quasar-5-banner.jpg" },
   { id: "goa", title: "Goa Buildathon '27", image: "/events/goa-buildathon-2027.jpg" },
   { id: "beyond-mumbai", title: "Beyond 9to5 Mumbai", image: "/events/beyond-9to5-mumbai.jpg" },
@@ -167,6 +168,12 @@ export const QUASAR_ORGANIZER_EMAILS = [
   "vybedriven@gmail.com",
 ];
 
+export const SINGULARITY_ORGANIZER_EMAILS = [
+  "singularity@kccemsr.edu.in",
+  "pandeysatyam2030@gmail.com",
+  "vybedriven@gmail.com",
+];
+
 // Helper to safely get stored registrations
 export function getStoredRegistrations(): EventRegistration[] {
   if (typeof window === "undefined") return [];
@@ -276,7 +283,7 @@ export function createHostedOpportunity(input: {
 }): HostedEvent {
   const existingHosted = getStoredHostedEvents();
   let candidateSlug = slugifyTitle(input.title);
-  
+
   // Ensure unique slug
   let counter = 1;
   while (findOpportunity(candidateSlug)) {
@@ -294,22 +301,22 @@ export function createHostedOpportunity(input: {
     schedule: input.schedule?.length
       ? input.schedule
       : [
-          {
-            title: "Registrations Open",
-            date: "Open Now",
-            description: "Apply and submit your team details on Vybe Driven.",
-          },
-          {
-            title: "Registration Closes",
-            date: input.registrationDeadline || "TBA",
-            description: "Final team roster freeze and verification.",
-          },
-          {
-            title: "Main Event / Hack Sprint",
-            date: input.date,
-            description: `Event kicks off ${input.format.toLowerCase()} at ${input.location}.`,
-          },
-        ],
+        {
+          title: "Registrations Open",
+          date: "Open Now",
+          description: "Apply and submit your team details on Vybe Driven.",
+        },
+        {
+          title: "Registration Closes",
+          date: input.registrationDeadline || "TBA",
+          description: "Final team roster freeze and verification.",
+        },
+        {
+          title: "Main Event / Hack Sprint",
+          date: input.date,
+          description: `Event kicks off ${input.format.toLowerCase()} at ${input.location}.`,
+        },
+      ],
   };
 
   const updatedList = [newEvent, ...existingHosted];
@@ -331,8 +338,8 @@ export function createHostedOpportunity(input: {
       teamMembers: JSON.stringify(newEvent),
       status: "event_config",
       updatedAt: new Date().toISOString(),
-    }).catch(() => {});
-  } catch {}
+    }).catch(() => { });
+  } catch { }
 
   return newEvent;
 }
@@ -387,6 +394,18 @@ export function isEventOrganizer(
       uEmail &&
       (ADMIN_EMAILS.includes(uEmail) ||
         QUASAR_ORGANIZER_EMAILS.includes(uEmail))
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  // Specific check for Singularity 2.0 (Authorized organizer emails)
+  if (event.slug === "singularity-2-kccemsr-2027") {
+    if (
+      uEmail &&
+      (ADMIN_EMAILS.includes(uEmail) ||
+        SINGULARITY_ORGANIZER_EMAILS.includes(uEmail))
     ) {
       return true;
     }
@@ -459,8 +478,8 @@ export function updateHostedOpportunity(
       teamMembers: JSON.stringify(updated),
       status: "event_config",
       updatedAt: new Date().toISOString(),
-    }).catch(() => {});
-  } catch {}
+    }).catch(() => { });
+  } catch { }
 
   return updated;
 }
@@ -486,8 +505,8 @@ export function deleteHostedOpportunity(
 
   // Cloud sync deletion to Cloudflare D1
   try {
-    d1Db.deleteRegistration(`EVENT_CONFIG::${slug}`).catch(() => {});
-  } catch {}
+    d1Db.deleteRegistration(`EVENT_CONFIG::${slug}`).catch(() => { });
+  } catch { }
 
   return true;
 }
@@ -537,7 +556,8 @@ export function submitRegistration(data: {
   // Generate branded confirmation ID
   const isGoa = data.opportunitySlug === "goa-buildathon-2027";
   const isQuasar = data.opportunitySlug === "quasar-5-international-hackathon-2027";
-  const idPrefix = isGoa ? "GB27" : isQuasar ? "QSR5" : "REG-2026";
+  const isSingularity = data.opportunitySlug === "singularity-2-kccemsr-2027";
+  const idPrefix = isGoa ? "GB27" : isQuasar ? "QSR5" : isSingularity ? "SNG2" : "REG-2026";
   const idNumber = Math.floor(10000 + Math.random() * 90000);
   const newId = `${idPrefix}-${idNumber}`;
 
@@ -568,7 +588,7 @@ export function submitRegistration(data: {
         collegeOrCompany: newReg.collegeOrCompany,
         location: newReg.location,
         updatedAt: new Date().toISOString(),
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }
 
@@ -620,7 +640,7 @@ export function mergeRemoteRegistrations(remoteRows: any[], targetSlug?: string)
             localStorage.setItem(STORAGE_HOSTED_EVENTS, JSON.stringify(list));
             hasEventConfigUpdates = true;
           }
-        } catch {}
+        } catch { }
       }
       map.delete(row.id);
       continue;
@@ -654,13 +674,13 @@ export function mergeRemoteRegistrations(remoteRows: any[], targetSlug?: string)
       if (row.team_members.startsWith("SUBMISSION::")) {
         try {
           parsedSubmission = JSON.parse(row.team_members.slice(12));
-        } catch {}
+        } catch { }
       } else if (row.team_members.startsWith("{")) {
         try {
           const parsedObj = JSON.parse(row.team_members);
           if (parsedObj.submission) parsedSubmission = parsedObj.submission;
           if (parsedObj.summary || parsedObj.members) cleanTeamMembers = parsedObj.summary || parsedObj.members;
-        } catch {}
+        } catch { }
       }
     }
 
@@ -671,7 +691,7 @@ export function mergeRemoteRegistrations(remoteRows: any[], targetSlug?: string)
       try {
         const parsed = JSON.parse(row.teammates);
         if (Array.isArray(parsed)) parsedTeammates = parsed;
-      } catch {}
+      } catch { }
     } else if (row.teammates === null || row.teammates === "" || row.teammates === "[]") {
       parsedTeammates = [];
     } else if (Array.isArray(existing?.teammates)) {
@@ -775,7 +795,7 @@ export function updateTeamRoster(
 ): EventRegistration {
   const list = getStoredRegistrations();
   let index = list.findIndex((r) => r.id === registrationId || (r.teamCode && r.teamCode === registrationId));
-  
+
   let current: EventRegistration;
   if (index !== -1) {
     current = list[index];
@@ -876,7 +896,7 @@ function extractSubmissionFromRawTeamMembers(
       const parsed = JSON.parse(rawTeamMembers);
       if (parsed?.submission) return parsed.submission;
     }
-  } catch {}
+  } catch { }
   return undefined;
 }
 
@@ -915,7 +935,7 @@ function invalidateSyncCaches(slug?: string, userId?: string | null) {
           sessionStorage.removeItem(k);
         }
       }
-    } catch {}
+    } catch { }
   }
 }
 
@@ -964,7 +984,7 @@ export async function removeTeammateFromTeam(
           submissionToPreserve
         );
       }
-    } catch {}
+    } catch { }
   }
 
   const targetEmail = teammateEmail.trim().toLowerCase();
@@ -1191,14 +1211,14 @@ export function confirmTeammateInvitation(
   const currentTeammates: TeammateDetail[] = Array.isArray(current.teammates)
     ? current.teammates
     : typeof (current as any).teammates === "string"
-    ? (() => {
+      ? (() => {
         try {
           return JSON.parse((current as any).teammates);
         } catch {
           return [];
         }
       })()
-    : [];
+      : [];
 
   if (!currentTeammates.length) return false;
 
@@ -1261,10 +1281,18 @@ export function normalizeTeamCodeCandidates(raw: string): string[] {
 
   // 4 to 6 digit standalone number e.g. "46634" or "43750"
   if (/^\d{4,6}$/.test(stripped)) {
+    candidates.add(`SNG2-${stripped}`);
     candidates.add(`QSR5-${stripped}`);
     candidates.add(`GB27-${stripped}`);
+    candidates.add(`sng2-${stripped.toLowerCase()}`);
     candidates.add(`qsr5-${stripped.toLowerCase()}`);
     candidates.add(`gb27-${stripped.toLowerCase()}`);
+  }
+  // "SNG2" missing hyphen e.g. "SNG246634"
+  if (/^SNG2\d{4,6}$/i.test(stripped)) {
+    const num = stripped.slice(4);
+    candidates.add(`SNG2-${num}`);
+    candidates.add(`sng2-${num.toLowerCase()}`);
   }
   // "QSR5" missing hyphen e.g. "QSR546634"
   if (/^QSR5\d{4,6}$/i.test(stripped)) {
@@ -1409,7 +1437,7 @@ export async function joinTeamWithCode(
       const raw = latestRows[0].teammates;
       if (Array.isArray(raw)) cloudTeammates = raw;
       else if (typeof raw === "string" && raw.trim()) {
-        try { cloudTeammates = JSON.parse(raw); } catch {}
+        try { cloudTeammates = JSON.parse(raw); } catch { }
       }
     }
   } catch (err) {
@@ -1492,7 +1520,7 @@ export async function joinTeamWithCode(
         phone: memberData.phone,
         collegeOrCompany: memberData.collegeOrCompany,
         updatedAt: new Date().toISOString(),
-      }).catch(() => {});
+      }).catch(() => { });
     }
   } catch (err) {
     console.warn("[Database Sync] Team member join error on D1:", err);
@@ -1555,14 +1583,14 @@ export function saveIdeaSubmission(
     const currentTeammates = Array.isArray(updated.teammates)
       ? updated.teammates
       : typeof (updated as any).teammates === "string"
-      ? (() => {
+        ? (() => {
           try {
             return JSON.parse((updated as any).teammates);
           } catch {
             return [];
           }
         })()
-      : [];
+        : [];
 
     const teamSummary =
       currentTeammates.length > 0
@@ -1613,14 +1641,14 @@ export function deleteIdeaSubmission(registrationId: string): EventRegistration 
     const currentTeammates = Array.isArray(updated.teammates)
       ? updated.teammates
       : typeof (updated as any).teammates === "string"
-      ? (() => {
+        ? (() => {
           try {
             return JSON.parse((updated as any).teammates);
           } catch {
             return [];
           }
         })()
-      : [];
+        : [];
 
     const teamSummary =
       currentTeammates.length > 0
@@ -1765,7 +1793,7 @@ export function exportRegistrationsToCSV(
       try {
         const parsed = JSON.parse(r.teammates);
         if (Array.isArray(parsed)) teammateList = parsed;
-      } catch {}
+      } catch { }
     }
 
     const totalMembers = 1 + teammateList.length;
@@ -1881,33 +1909,46 @@ function getOrganizerEvents(userId?: string, userEmail?: string | null): HostedE
   const uEmail = userEmail?.toLowerCase().trim();
   const isGoaOrganizer = Boolean(
     uEmail &&
-      (GOA_BUILDATHON_ORGANIZER_EMAILS.includes(uEmail) || uEmail.includes("goabuilds"))
+    (GOA_BUILDATHON_ORGANIZER_EMAILS.includes(uEmail) || uEmail.includes("goabuilds"))
   );
   const isQuasarOrganizer = Boolean(uEmail && QUASAR_ORGANIZER_EMAILS.includes(uEmail));
+  const isSingularityOrganizer = Boolean(uEmail && SINGULARITY_ORGANIZER_EMAILS.includes(uEmail));
   const isAdmin = isPlatformAdmin({ id: userId, email: userEmail });
 
   const goa = findOpportunity("goa-buildathon-2027");
   const hostedGoa: HostedEvent | null = goa
     ? {
-        ...goa,
-        organizerId: userId || "goa-organizer",
-        organizerEmail: userEmail || "hello@goabuilds.com",
-        isHosted: true,
-        createdAt: "2026-11-08T00:00:00.000Z",
-        registrationType: "direct",
-      }
+      ...goa,
+      organizerId: userId || "goa-organizer",
+      organizerEmail: userEmail || "hello@goabuilds.com",
+      isHosted: true,
+      createdAt: "2026-11-08T00:00:00.000Z",
+      registrationType: "direct",
+    }
     : null;
 
   const quasar = findOpportunity("quasar-5-international-hackathon-2027");
   const hostedQuasar: HostedEvent | null = quasar
     ? {
-        ...quasar,
-        organizerId: userId || "quasar-organizer",
-        organizerEmail: userEmail || "quasar@pvppcoe.ac.in",
-        isHosted: true,
-        createdAt: "2026-11-20T00:00:00.000Z",
-        registrationType: "direct",
-      }
+      ...quasar,
+      organizerId: userId || "quasar-organizer",
+      organizerEmail: userEmail || "quasar@pvppcoe.ac.in",
+      isHosted: true,
+      createdAt: "2026-11-20T00:00:00.000Z",
+      registrationType: "direct",
+    }
+    : null;
+
+  const singularity = findOpportunity("singularity-2-kccemsr-2027");
+  const hostedSingularity: HostedEvent | null = singularity
+    ? {
+      ...singularity,
+      organizerId: userId || "singularity-organizer",
+      organizerEmail: userEmail || "Singularity@kccemsr.edu.in",
+      isHosted: true,
+      createdAt: "2026-12-10T00:00:00.000Z",
+      registrationType: "direct",
+    }
     : null;
 
   // Specific restriction: Goa Buildathon organizers who are not platform admins get ONLY Goa Buildathon
@@ -1920,13 +1961,21 @@ function getOrganizerEvents(userId?: string, userEmail?: string | null): HostedE
     return hostedQuasar ? [hostedQuasar] : [];
   }
 
+  // Specific restriction: Singularity 2.0 organizers who are not platform admins get ONLY Singularity 2.0
+  if (isSingularityOrganizer && !isAdmin) {
+    return hostedSingularity ? [hostedSingularity] : [];
+  }
+
   const stored = getStoredHostedEvents().filter((e) =>
     isEventOrganizer(e, { id: userId, email: userEmail })
   );
 
-  // Platform admins get Quasar and Goa prepended if not already stored
+  // Platform admins get Singularity 2.0, Quasar, and Goa prepended if not already stored
   if (isAdmin) {
     const list: HostedEvent[] = [];
+    if (hostedSingularity && !stored.some((e) => e.slug === "singularity-2-kccemsr-2027")) {
+      list.push(hostedSingularity);
+    }
     if (hostedQuasar && !stored.some((e) => e.slug === "quasar-5-international-hackathon-2027")) {
       list.push(hostedQuasar);
     }
@@ -2003,7 +2052,7 @@ export function useEventRegistrations(slug: string, options?: { enabled?: boolea
           mergeRemoteRegistrations(data);
           update();
         })
-        .catch(() => {});
+        .catch(() => { });
     };
 
     if (isEnabled) {
@@ -2031,7 +2080,7 @@ export function syncCloudStore(): void {
         mergeRemoteRegistrations(data);
       }
     })
-    .catch(() => {});
+    .catch(() => { });
 }
 
 // Live refresh for a specific user's registration and team roster from Cloudflare D1

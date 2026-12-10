@@ -34,6 +34,7 @@ interface IdeaSubmissionModalProps {
 
 export const QUASAR_PPT_TEMPLATE_PS1_4 = "https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit";
 export const QUASAR_PPT_TEMPLATE_PS5 = "https://docs.google.com/presentation/d/1mEGGuG2a7uxFXNWNwKJSyWJCtebbO7cRl9S02d7SiMk/edit";
+export const SINGULARITY_PPT_DRIVE_URL = "https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing";
 
 export const QUASAR_PROBLEM_STATEMENTS = [
   "FINTECH – AI-Powered Debt Collections Platform for Banks and NBFCs",
@@ -41,6 +42,13 @@ export const QUASAR_PROBLEM_STATEMENTS = [
   "EDTECH – Agentic Placement Intelligence Platform",
   "VIBRATION ENERGY HARVESTING – Vibration-Powered Supply for Low-Energy Truck Electronics",
   "DESIGN & BRANDING – Unified Campus Brand Identity & Wayfinding System – Redesigning VPPCOE&VA",
+];
+
+export const SINGULARITY_TRACKS = [
+  "AI-Enabled Hardware",
+  "Health & Emergency Services",
+  "FinTech (Financial Intelligence)",
+  "Environmental Technologies & Innovation",
 ];
 
 export function IdeaSubmissionModal({
@@ -59,8 +67,13 @@ export function IdeaSubmissionModal({
     ? registration.opportunitySlug === "quasar-5-international-hackathon-2027" ||
       Boolean(registration.eventName?.toLowerCase().includes("quasar"))
     : false;
+  const isSingularity = registration
+    ? registration.opportunitySlug === "singularity-2-kccemsr-2027" ||
+      Boolean(registration.eventName?.toLowerCase().includes("singularity"))
+    : false;
+  const hasTrackSelect = isQuasar || isSingularity;
 
-  const [track, setTrack] = useState(isGoa ? "Open Innovation" : isQuasar ? (registration?.submission?.track || "") : "Open Innovation");
+  const [track, setTrack] = useState(isGoa ? "Open Innovation" : hasTrackSelect ? (registration?.submission?.track || "") : "Open Innovation");
   const [summary, setSummary] = useState("");
   const [pptUrl, setPptUrl] = useState("");
   const [demoUrl, setDemoUrl] = useState("");
@@ -73,7 +86,7 @@ export function IdeaSubmissionModal({
     if (!open || !registration) return;
 
     if (registration.submission && registration.submission.pptUrl) {
-      setTrack(isGoa ? "Open Innovation" : (registration.submission.track || (isQuasar ? "" : "Open Innovation")));
+      setTrack(isGoa ? "Open Innovation" : (registration.submission.track || (hasTrackSelect ? "" : "Open Innovation")));
       setSummary(registration.submission.summary || "");
       setPptUrl(registration.submission.pptUrl || "");
       setDemoUrl(registration.submission.demoUrl || "");
@@ -83,7 +96,7 @@ export function IdeaSubmissionModal({
       setPptUrl("");
       setDemoUrl("");
     }
-  }, [open, registration?.id, registration?.submission, isGoa, isQuasar]);
+  }, [open, registration?.id, registration?.submission, isGoa, hasTrackSelect]);
 
   if (!registration) return null;
 
@@ -99,8 +112,8 @@ export function IdeaSubmissionModal({
       return;
     }
 
-    if (isQuasar && !track) {
-      toast.error("Please select your chosen Problem Statement from the dropdown.");
+    if (hasTrackSelect && !track) {
+      toast.error(isSingularity ? "Please select your chosen Track from the dropdown." : "Please select your chosen Problem Statement from the dropdown.");
       return;
     }
     const trimmedPpt = pptUrl.trim();
@@ -162,10 +175,10 @@ export function IdeaSubmissionModal({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-neon/50 bg-neon/15 px-3 py-1 text-[11px] font-bold text-neon uppercase tracking-wider">
               <span className="size-1.5 rounded-full bg-neon animate-pulse" />
-              Round 1 Live · Online PPT Round
+              {isSingularity ? "Round 2 Live · Idea PPT Submission" : "Round 1 Live · Online PPT Round"}
             </span>
             <span className="text-xs text-muted-foreground font-mono">
-              Deadline: Dec 25, 2026
+              {isSingularity ? "Deadline: Dec 20, 2026" : "Deadline: Dec 25, 2026"}
             </span>
           </div>
 
@@ -339,11 +352,11 @@ export function IdeaSubmissionModal({
               </div>
             </div>
 
-            {/* Field 2: Problem Statement Selection */}
-            {isQuasar ? (
+            {/* Field 2: Problem Statement / Track Selection */}
+            {hasTrackSelect ? (
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5 flex items-center justify-between">
-                  <span>Select Your Problem Statement <span className="text-neon">*</span></span>
+                  <span>{isSingularity ? "Select Your Track" : "Select Your Problem Statement"} <span className="text-neon">*</span></span>
                   <span className="text-[10px] text-muted-foreground">Required</span>
                 </label>
                 <select
@@ -353,15 +366,19 @@ export function IdeaSubmissionModal({
                   disabled={!isMinMembersMet}
                   className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm text-foreground outline-none focus:border-neon focus:ring-1 focus:ring-neon transition disabled:opacity-50"
                 >
-                  <option value="" disabled>-- Select Your Problem Statement --</option>
-                  {QUASAR_PROBLEM_STATEMENTS.map((ps, idx) => (
+                  <option value="" disabled>
+                    {isSingularity ? "-- Select Your Track --" : "-- Select Your Problem Statement --"}
+                  </option>
+                  {(isSingularity ? SINGULARITY_TRACKS : QUASAR_PROBLEM_STATEMENTS).map((ps, idx) => (
                     <option key={ps} value={ps}>
                       {idx + 1}. {ps}
                     </option>
                   ))}
                 </select>
                 <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
-                  Select the Problem Statement your team has chosen. Your PPT and Pitch Video submission must be based on the selected Problem Statement.
+                  {isSingularity
+                    ? "Select your chosen Singularity 2.0 track. Use Problem Statement 1 and the official PPT template from the Drive folder below."
+                    : "Select the Problem Statement your team has chosen. Your PPT and Pitch Video submission must be based on the selected Problem Statement."}
                 </p>
               </div>
             ) : (
@@ -380,7 +397,7 @@ export function IdeaSubmissionModal({
               </div>
             )}
 
-            {/* Field 3: Official PPT Templates Box (Unstop Style) */}
+            {/* Field 3: Official PPT Templates Box */}
             {isQuasar && (
               <div className="rounded-2xl border border-neon/40 bg-gradient-to-br from-neon/10 via-surface to-black p-3.5 space-y-2.5">
                 <div className="flex items-center gap-1.5 text-xs font-extrabold text-neon uppercase tracking-wider">
@@ -407,6 +424,24 @@ export function IdeaSubmissionModal({
                     <ExternalLink className="size-3.5 shrink-0" />
                   </a>
                 </div>
+              </div>
+            )}
+
+            {isSingularity && (
+              <div className="rounded-2xl border border-neon/40 bg-gradient-to-br from-neon/10 via-surface to-black p-3.5 space-y-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-extrabold text-neon uppercase tracking-wider">
+                  <Sparkles className="size-3.5 shrink-0" />
+                  <span>Problem Statement 1 &amp; Official PPT Template</span>
+                </div>
+                <a
+                  href={SINGULARITY_PPT_DRIVE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-neon/50 bg-neon/15 px-3.5 py-2.5 text-xs font-bold text-neon hover:bg-neon hover:text-black transition shadow-glow-soft"
+                >
+                  <span className="truncate">Open Singularity 2.0 PS 1 &amp; Official PPT Template (Drive)</span>
+                  <ExternalLink className="size-3.5 shrink-0" />
+                </a>
               </div>
             )}
 
@@ -522,11 +557,19 @@ export function IdeaSubmissionModal({
                   <strong>Test in Incognito Tab:</strong> Copy your link and open it in a <strong>Private / Incognito Window</strong> without signing in. If it asks you to sign in or request access, it is PRIVATE!
                 </p>
               </div>
-              {isQuasar && (
+              {(isQuasar || isSingularity) && (
                 <div className="flex items-start gap-2">
                   <span className="text-amber-400 font-bold shrink-0">3.</span>
                   <p className="leading-snug">
-                    <strong>Official Quasar Template:</strong> Ensure your PPT presentation adheres to the corresponding official template (PS 01–04 or PS 05).
+                    {isSingularity ? (
+                      <>
+                        <strong>Official Singularity 2.0 Template:</strong> Ensure your PPT presentation adheres strictly to the official Singularity 2.0 template provided in Google Drive.
+                      </>
+                    ) : (
+                      <>
+                        <strong>Official Quasar Template:</strong> Ensure your PPT presentation adheres to the corresponding official template (PS 01–04 or PS 05).
+                      </>
+                    )}
                   </p>
                 </div>
               )}

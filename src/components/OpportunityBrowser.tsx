@@ -48,9 +48,10 @@ function OpportunityCard({ item }: { item: Opportunity }) {
 }
 
 const HACKATHON_PAGE_ORDER: Record<string, number> = {
-  "quasar-5-international-hackathon-2027": 1,
-  "goa-buildathon-2027": 2,
-  "supernova-2026-quantumhack": 3,
+  "singularity-2-kccemsr-2027": 1,
+  "quasar-5-international-hackathon-2027": 2,
+  "goa-buildathon-2027": 3,
+  "supernova-2026-quantumhack": 4,
   "beyond-9to5-buildathon-bengaluru-2026": 4,
   "beyond-9to5-buildathon-mumbai-2026": 5,
   "code-relay-5-iit-bhubaneswar": 6,

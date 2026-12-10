@@ -43,7 +43,7 @@ import {
 } from "@/data/events-store";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
-import { IdeaSubmissionModal } from "@/components/IdeaSubmissionModal";
+import { IdeaSubmissionModal, SINGULARITY_PPT_DRIVE_URL } from "@/components/IdeaSubmissionModal";
 
 interface TeamManagementModalProps {
   registration: EventRegistration | null;
@@ -180,6 +180,8 @@ export function TeamManagementModal({
   );
 
   const isQuasar = registration.opportunitySlug === "quasar-5-international-hackathon-2027" || Boolean(registration.eventName?.includes("Quasar"));
+  const isSingularity = registration.opportunitySlug === "singularity-2-kccemsr-2027" || Boolean(registration.eventName?.includes("Singularity"));
+  const isSquadOnlyFlow = isQuasar || isSingularity;
 
   const isAdmin = isPlatformAdmin(user);
 
@@ -308,7 +310,7 @@ export function TeamManagementModal({
       `🚀 Join my team "${teamName}" for ${registration.opportunityTitle} on Vybe Driven!\n\n` +
       `🔑 Official Team Code: ${teamCode}\n\n` +
       `🔗 Click link to join directly: ${link}\n\n` +
-      (isQuasar
+      (isSquadOnlyFlow
         ? `Simply sign in, enter our Team Code, and you'll instantly join our verified squad roster! 🚀`
         : `Simply sign in, enter our Team Code, and you'll instantly get your verified participant pass! 🎟️`)
     );
@@ -340,7 +342,7 @@ export function TeamManagementModal({
       `Hey ${member.name},\n\n` +
       `You have been invited by ${registration.fullName} to join Team "${teamName}" for ${registration.opportunityTitle} on Vybe Driven!\n\n` +
       `Click the link below to confirm and join the official team roster:\n${link}\n\n` +
-      (isQuasar
+      (isSquadOnlyFlow
         ? `Once confirmed, you will be verified on the official squad roster on Vybe Driven.\n\n`
         : `Once confirmed, your official participant pass will be available in your Vybe Driven builder profile.\n\n`) +
       `See you at the hackathon!\n— Team Vybe Driven`
@@ -788,7 +790,7 @@ export function TeamManagementModal({
                       <Trash2 className="size-3.5" /> Danger Zone · Disband Squad
                     </div>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
-                      {isQuasar
+                      {isSquadOnlyFlow
                         ? "Need to disband this squad? Disbanding will remove all members from the roster and free everyone to join or create another team."
                         : "Need to disband this squad? Disbanding will permanently cancel all member passes and free everyone to join or create another team."}
                     </p>
@@ -809,7 +811,7 @@ export function TeamManagementModal({
                 {showDeleteConfirm && (
                   <div className="rounded-xl border border-red-500/50 bg-red-950/40 p-3.5 space-y-3 text-xs">
                     <p className="text-red-200 leading-relaxed font-medium">
-                      ⚠️ Are you sure you want to disband <strong>&quot;{teamName}&quot;</strong>? {isQuasar ? "This will permanently disband this squad and remove all members from the roster, and cannot be undone." : "This will permanently disband this squad, invalidate all member entry passes, and cannot be undone."}
+                      ⚠️ Are you sure you want to disband <strong>&quot;{teamName}&quot;</strong>? {isSquadOnlyFlow ? "This will permanently disband this squad and remove all members from the roster, and cannot be undone." : "This will permanently disband this squad, invalidate all member entry passes, and cannot be undone."}
                     </p>
 
                     <label className="flex items-start gap-2.5 cursor-pointer text-foreground select-none bg-red-950/50 p-2.5 rounded-lg border border-red-500/30">
@@ -820,7 +822,7 @@ export function TeamManagementModal({
                         className="mt-0.5 size-4 rounded border-red-500/50 accent-red-500 cursor-pointer"
                       />
                       <span className="text-[11px] leading-tight font-semibold text-red-100">
-                        {isQuasar
+                        {isSquadOnlyFlow
                           ? "I confirm that I want to permanently disband this squad."
                           : "I confirm that I want to permanently disband this squad and cancel all member passes."}
                       </span>
@@ -879,7 +881,7 @@ export function TeamManagementModal({
                 {showLeaveConfirm && (
                   <div className="rounded-xl border border-amber-500/50 bg-amber-950/40 p-3.5 space-y-3 text-xs">
                     <p className="text-amber-200 leading-relaxed font-medium">
-                      Are you sure you want to leave <strong>&quot;{teamName}&quot;</strong>? {isQuasar ? "You will be removed from this squad, and you will be free to join or create another squad." : "Your current entry pass will be cancelled, and you will be free to join or create another squad."}
+                      Are you sure you want to leave <strong>&quot;{teamName}&quot;</strong>? {isSquadOnlyFlow ? "You will be removed from this squad, and you will be free to join or create another squad." : "Your current entry pass will be cancelled, and you will be free to join or create another squad."}
                     </p>
 
                     <div className="flex items-center gap-2 pt-1">
@@ -906,29 +908,37 @@ export function TeamManagementModal({
               </div>
             )}
 
-            {/* Quasar Official PPT Format Gate - Unlocked & Accessible to All Squad Members */}
-            {(registration?.opportunitySlug === "quasar-5-international-hackathon-2027" || registration?.eventName?.includes("Quasar")) && (
+            {/* Official PPT Format Gate - Unlocked & Accessible to All Squad Members (Quasar & Singularity) */}
+            {isSquadOnlyFlow && (
               <div className="rounded-2xl border border-neon/40 bg-neon/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <Sparkles className="size-4 text-neon shrink-0" />
-                    <span className="text-xs font-bold text-foreground">Official Quasar 5.0 PPT Template</span>
+                    <span className="text-xs font-bold text-foreground">
+                      {isSingularity ? "Singularity 2.0 PS 1 & Official PPT Template" : "Official Quasar 5.0 PPT Template"}
+                    </span>
                     <span className="rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold">
                       ✓ Submissions Live
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Your slide deck must adhere strictly to the official format. Submissions are now open for squads with 2+ members!
+                    {isSingularity
+                      ? "Your Idea PPT must adhere strictly to the official template in Google Drive. Submissions are open for squads with 2+ members!"
+                      : "Your slide deck must adhere strictly to the official format. Submissions are now open for squads with 2+ members!"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <a
-                    href="https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                    href={
+                      isSingularity
+                        ? SINGULARITY_PPT_DRIVE_URL
+                        : "https://docs.google.com/presentation/d/1X3Z5uzfAHhiQfyw-xAf06AQpkuWxlw48rU8ZQblrRJ4/edit?slide=id.h1f2b58c52b4784ea_3_75#slide=id.h1f2b58c52b4784ea_3_75"
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neon/40 text-neon px-3 py-2 text-xs font-bold hover:bg-neon hover:text-black shrink-0 transition"
                   >
-                    Template 📊 ↗
+                    {isSingularity ? "Template & PS 1 📊 ↗" : "Template 📊 ↗"}
                   </a>
                   {totalMembers >= 2 ? (
                     <Button
@@ -938,7 +948,7 @@ export function TeamManagementModal({
                       className="rounded-xl bg-neon text-black font-extrabold text-xs shadow-glow hover:brightness-110"
                     >
                       <Sparkles className="size-3.5 mr-1" />
-                      {registration.submission?.pptUrl ? "Edit PPT Deck" : "Submit PPT 🚀"}
+                      {registration.submission?.pptUrl ? "View Submitted Entry" : "Submit PPT 🚀"}
                     </Button>
                   ) : (
                     <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-lg">

@@ -522,6 +522,214 @@ Participation is application-based and limited to 150–200 selected participant
   },
 
   {
+    slug: "singularity-2-kccemsr-2027",
+    title: "Singularity 2.0",
+    type: "Hackathon",
+    tag: "24-Hour National-Level Offline Hackathon · Applied AI · Thane",
+    description:
+      "National-level 24-hour offline hackathon by K.C. College of Engineering & Management Studies & Research (KCCEMSR), Thane, Powered by Vybe Driven. Step across the event horizon across 4 tracks: AI-Enabled Hardware, Health & Emergency Services, Financial Intelligence (FinTech), and Environmental Innovation for a ₹50,000 cash prize pool.",
+    date: "Jan 16, 2027, 10:00 AM – Jan 17, 2027, 12:00 PM IST",
+    location:
+      "K.C. College of Engineering & Management Studies & Research (Manpada Off-Campus), Excelssior Education Complex, Near Shri Satya Shankar Residency, Manpada, Thane West, Maharashtra 400610, India",
+    format: "In person",
+    prize: "₹50,000",
+    perks: [
+      {
+        icon: "gift",
+        emoji: "💰",
+        title: "₹50,000 Cash Prize Pool",
+        description:
+          "Compete for a ₹50,000 cash prize pool along with official participation certificates for all attending teams.",
+      },
+      {
+        icon: "rocket",
+        emoji: "⚡",
+        title: "24-Hour Offline Sprint",
+        description:
+          "An intensive 24-hour offline sprint on 16–17 Jan 2027 with food, stay provided, and real-time expert mentorship.",
+      },
+      {
+        icon: "brain",
+        emoji: "🎯",
+        title: "4 Core Singularity Tracks",
+        description:
+          "Build across AI-Enabled Hardware, Health & Emergency Services, Financial Intelligence (FinTech), and Environmental Technologies.",
+      },
+      {
+        icon: "handshake",
+        emoji: "🤝",
+        title: "Powered by Vybe Driven",
+        description:
+          "Official platform partner powering online registrations, team formation, and Idea PPT submissions.",
+      },
+      {
+        icon: "award",
+        emoji: "📜",
+        title: "Participation Certificates",
+        description:
+          "Verified certificates awarded to participating builders and shortlisted finale teams.",
+      },
+      {
+        icon: "coffee",
+        emoji: "🏛️",
+        title: "KCCEMSR Thane Off-Campus",
+        description:
+          "Hosted by E-Cell KCCEMSR (IIC & RnD Cell) at Manpada, Thane West — no prior coding experience needed!",
+      },
+    ],
+    image: "/events/singularity-2-banner.jpg",
+    imageFit: "contain",
+    imagePosition: "center center",
+    organizer:
+      "KC College of Engineering and Management Studies and Research (E-Cell KCCEMSR · IIC & RnD Cell) · Powered by Vybe Driven",
+    organizerEmail: "Singularity@kccemsr.edu.in",
+    registrationDeadline: "Dec 20, 2026 · 12:00 AM IST",
+    eligibility: "Undergraduate Engineering Students (No coding experience needed · Teams of 2–4 Members)",
+    teamSize: "2–4 Members",
+    fee: "Free to Register (₹1,000/team if shortlisted)",
+    status: "Registration open",
+    pptTemplateUrl:
+      "https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing",
+    registrationNote:
+      "Free to register online! Shortlisted teams proceeding to the 24-hour offline finale pay ₹1,000 per team (food & stay provided). Submit your Idea PPT via Vybe Driven before 20 Dec 2026.",
+    contacts: [
+      { name: "Shubham Gupta (Organizer)", phone: "+918422051436" },
+      { name: "Singularity Support Desk", phone: "Singularity@kccemsr.edu.in" },
+    ],
+    relatedLinks: [
+      {
+        label: "Problem Statement 1 & Official PPT Template (Google Drive)",
+        url: "https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing",
+      },
+    ],
+    overview: `Welcome to Singularity 2.0, the premier national-level hackathon where the conventional rules of technology break down!
+
+Born to cultivate a relentless building culture, Singularity 2.0 has evolved into a high-stakes arena for the brightest engineering minds across the country. This is an intensive, 24-hour offline sprint engineered to test your technical endurance, collaborative spirit, and execution.
+
+Forget basic tutorials and generic templates. At Singularity 2.0, you will step into a frictionless environment designed for one purpose: building disruptive, real-world solutions.
+
+What to Expect at Singularity:
+• 24-Hour Sprint: Build, test, and deploy under extreme time constraints.
+• Elite Collaboration: Form cross-disciplinary teams to tackle real-world bottlenecks.
+• Expert Mentorship: Get real-time guidance from industry experts.
+• Production-Ready Builds: Transform ambitious concepts into fully functional prototypes.
+• Food & Stay Provided: Complete hospitality at KCCEMSR Manpada Off-Campus, Thane West during the offline finale.
+
+Participation Fee:
+Singularity 2.0 is free to register online. Shortlisted teams proceeding to the offline hackathon will be required to pay a ₹1,000 participation fee per team, irrespective of team size.
+
+Our Theme: The Technological Singularity
+In astrophysics, a singularity is a point of infinite density, often at the heart of a black hole, where the standard laws of physics completely cease to function. We have adopted this cosmic phenomenon to represent the rapidly accelerating frontier of the modern digital landscape. We are approaching a technological tipping point where artificial intelligence, automation, and interconnected networks are growing at an unstoppable, irreversible pace.
+
+This theme is a direct call to step across the event horizon. We challenge you to dismantle standard engineering paradigms and harness the raw power of our four core tracks: AI-Enabled Hardware, Health & Emergency Services, FinTech (Financial Intelligence), and Environmental Technologies.
+
+Just as a physical singularity warps reality around it, this hackathon empowers you to warp the fabric of modern technology. At Singularity 2.0, you aren't just wiring hardware or writing lines of code; you are forging the architecture of tomorrow.
+
+Prepare to disrupt the status quo, engineer without constraints, and build the impossible.`,
+    schedule: [
+      {
+        title: "Build Your Team",
+        stageBadge: "Stage 1",
+        dateBadge: "Sep 15",
+        date: "15 Sep 26, 12:00 AM IST → 15 Dec 26, 11:59 PM IST",
+        description:
+          "Find the right people to build with and form your team (2–4 members). Bring together different skills, experiences, and perspectives to create a strong team ready to take on the challenge.",
+        bullets: [
+          "Form a squad of 2–4 Undergraduate Engineering Students directly on Vybe Driven (no prior coding experience required).",
+          "Share your official Team Code with teammates so they can verify and join your squad roster.",
+          "Optionally keep resumes of team members and share your hackathon participation on social media.",
+        ],
+        evaluation: "Complete squad of 2–4 verified members registered before team lock.",
+      },
+      {
+        title: "Idea PPT Submission (Via Vybe Driven)",
+        stageBadge: "Live · Round 2",
+        dateBadge: "Nov 10",
+        date: "10 Nov 26, 12:00 AM IST → 20 Dec 26, 12:00 AM IST",
+        description:
+          "The official Google Drive folder contains Problem Statement 1 and the official PPT template. Participants must use the provided template to develop their proposed solutions and submit their PPT directly on Vybe Driven before the 20 Dec 2026 deadline.",
+        bullets: [
+          "Official Template & Problem Statement 1 Drive Link: https://drive.google.com/drive/folders/1R7LjMlOyICP8C71MTsSixC_kwB3SA_aV?usp=sharing",
+          "Submitted directly via Vybe Driven: The Idea PPT Submission portal unlocks automatically on this page once your squad has at least 2 members.",
+          "Select one of the four tracks (AI-Enabled Hardware, Health & Emergency Services, FinTech, or Environmental Technologies) and upload your public Google Drive PPT/PDF link.",
+          "Ensure your presentation strictly uses the official Singularity 2.0 PPT template and is set to Public ('Anyone with the link can view').",
+        ],
+        evaluation: "Problem understanding, innovation, technical feasibility, track alignment, and expected real-world impact.",
+      },
+      {
+        title: "Hackathon Day — 24-Hour Offline Sprint",
+        stageBadge: "Final Round",
+        dateBadge: "Jan 16",
+        date: "16 Jan 27, 10:00 AM IST → 17 Jan 27, 12:00 PM IST",
+        description:
+          "The final journey begins! Selected teams come together at K.C. College of Engineering & Management Studies & Research (Manpada Off-Campus), Thane West to build, collaborate, experiment, and turn their ideas into working solutions during the 24-hour offline finale.",
+        bullets: [
+          "24-hour offline building sprint at KCCEMSR Manpada Off-Campus, Thane West (Food & stay provided).",
+          "Shortlisted teams pay a ₹1,000 participation fee per team (irrespective of team size) to confirm their offline finale slot.",
+          "Live mentorship from industry experts followed by final prototype demonstrations and jury evaluation.",
+        ],
+        evaluation: "Working prototype, technical execution, innovation, real-world applicability, and final live pitch.",
+      },
+    ],
+    importantDates: [
+      {
+        day: "15",
+        month: "Sep",
+        fullDate: "15 Sep 26, 12:00 AM IST",
+        title: "Build Your Team Starts",
+      },
+      {
+        day: "10",
+        month: "Nov",
+        fullDate: "10 Nov 26, 12:00 AM IST",
+        title: "Idea PPT Submission Opens",
+      },
+      {
+        day: "15",
+        month: "Dec",
+        fullDate: "15 Dec 26, 11:59 PM IST",
+        title: "Team Building Deadline",
+      },
+      {
+        day: "20",
+        month: "Dec",
+        fullDate: "20 Dec 26, 12:00 AM IST",
+        title: "Registration & Idea PPT Deadline",
+      },
+      {
+        day: "16",
+        month: "Jan",
+        fullDate: "16 Jan 27, 10:00 AM IST",
+        title: "Hackathon Day (24-Hour Offline Sprint Begins)",
+      },
+      {
+        day: "17",
+        month: "Jan",
+        fullDate: "17 Jan 27, 12:00 PM IST",
+        title: "Finale Demo & Closing Ceremony",
+      },
+    ],
+    rewardsSubtitle: "Singularity 2.0 features a ₹50,000 cash prize pool along with official certificates.",
+    rewards: [
+      {
+        amount: "₹50,000",
+        amountSub: "CASH",
+        title: "Cash Prize Pool",
+        description: "Total cash prize pool awarded to top winning teams across Singularity 2.0.",
+        badge: "Certificate",
+        type: "cash",
+      },
+      {
+        title: "Participation Certificate",
+        description: "Official certificate of participation for attending and shortlisted teams.",
+        badge: "Certificate",
+        type: "certificate",
+      },
+    ],
+    rewardsFootnote: "* All the prizes and certificates will be released within 90 days after the event is over",
+  },
+
+  {
     slug: "quasar-5-international-hackathon-2027",
     title: "Quasar 5.0: 36-Hour International Hackathon",
     type: "Hackathon",

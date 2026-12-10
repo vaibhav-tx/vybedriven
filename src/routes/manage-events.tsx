@@ -50,6 +50,7 @@ import {
   EVENT_CHANGE_SIGNAL,
   GOA_BUILDATHON_ORGANIZER_EMAILS,
   QUASAR_ORGANIZER_EMAILS,
+  SINGULARITY_ORGANIZER_EMAILS,
   ADMIN_EMAILS,
   findOpportunity,
   saveIdeaSubmission,
@@ -112,11 +113,16 @@ function ManageEventsPage() {
   const isQuasarOrganizer = Boolean(
     userEmail && QUASAR_ORGANIZER_EMAILS.includes(userEmail)
   );
-  const isDedicatedOrganizer = isGoaOrganizer || isQuasarOrganizer || isAdmin;
+  const isSingularityOrganizer = Boolean(
+    userEmail && SINGULARITY_ORGANIZER_EMAILS.includes(userEmail)
+  );
+  const isDedicatedOrganizer = isGoaOrganizer || isQuasarOrganizer || isSingularityOrganizer || isAdmin;
   const canDeleteSquad = userEmail === "pandeysatyam2030@gmail.com";
 
   const defaultSlug = search.slug || (
-    isQuasarOrganizer
+    isSingularityOrganizer
+      ? "singularity-2-kccemsr-2027"
+      : isQuasarOrganizer
       ? "quasar-5-international-hackathon-2027"
       : isGoaOrganizer
       ? "goa-buildathon-2027"
@@ -226,7 +232,9 @@ function ManageEventsPage() {
 
     const targetSlug =
       selectedEventSlug ||
-      (isQuasarOrganizer
+      (isSingularityOrganizer
+        ? "singularity-2-kccemsr-2027"
+        : isQuasarOrganizer
         ? "quasar-5-international-hackathon-2027"
         : isGoaOrganizer
         ? "goa-buildathon-2027"
@@ -268,13 +276,27 @@ function ManageEventsPage() {
       window.removeEventListener(EVENT_CHANGE_SIGNAL, onSync);
       window.removeEventListener("storage", onSync);
     };
-  }, [selectedEventSlug, isGoaOrganizer, isQuasarOrganizer, myEvents.length]);
+  }, [selectedEventSlug, isGoaOrganizer, isQuasarOrganizer, isSingularityOrganizer, myEvents.length]);
 
   // Selected event for applicants view (must be owned by the current organizer)
   const currentEvent = useMemo(() => {
     if (selectedEventSlug) {
       const matched = myEvents.find((e) => e.slug === selectedEventSlug);
       if (matched) return matched;
+
+      if (selectedEventSlug === "singularity-2-kccemsr-2027") {
+        const singularity = findOpportunity("singularity-2-kccemsr-2027");
+        if (singularity && isEventOrganizer(singularity, user)) {
+          return {
+            ...singularity,
+            organizerId: user?.id || "singularity-organizer",
+            organizerEmail: user?.email || "Singularity@kccemsr.edu.in",
+            isHosted: true,
+            createdAt: "2026-12-10T00:00:00.000Z",
+            registrationType: "direct" as const,
+          };
+        }
+      }
 
       if (selectedEventSlug === "quasar-5-international-hackathon-2027") {
         const quasar = findOpportunity("quasar-5-international-hackathon-2027");
@@ -305,6 +327,19 @@ function ManageEventsPage() {
       }
     }
     if (myEvents.length) return myEvents[0];
+    if (isSingularityOrganizer) {
+      const singularity = findOpportunity("singularity-2-kccemsr-2027");
+      if (singularity) {
+        return {
+          ...singularity,
+          organizerId: user?.id || "singularity-organizer",
+          organizerEmail: user?.email || "Singularity@kccemsr.edu.in",
+          isHosted: true,
+          createdAt: "2026-12-10T00:00:00.000Z",
+          registrationType: "direct" as const,
+        };
+      }
+    }
     if (isQuasarOrganizer) {
       const quasar = findOpportunity("quasar-5-international-hackathon-2027");
       if (quasar) {
@@ -332,7 +367,7 @@ function ManageEventsPage() {
       }
     }
     return null;
-  }, [myEvents, selectedEventSlug, isGoaOrganizer, isQuasarOrganizer, user]);
+  }, [myEvents, selectedEventSlug, isGoaOrganizer, isQuasarOrganizer, isSingularityOrganizer, user]);
 
   // Registrations strictly for this organizer's selected event
   const eventRegistrations = useMemo(() => {
@@ -861,6 +896,7 @@ function ManageEventsPage() {
                               const totalSquad = 1 + (applicant.teammates?.length || 0);
                               const isTeamComplete = totalSquad >= 2;
                               const isQuasar = currentEvent?.slug === "quasar-5-international-hackathon-2027";
+                              const isSingularity = currentEvent?.slug === "singularity-2-kccemsr-2027";
 
                               return (
                                 <div className="space-y-1.5">
@@ -957,7 +993,7 @@ function ManageEventsPage() {
                                     </div>
                                   ) : (
                                     <span className="inline-flex items-center gap-1 rounded bg-surface-2 border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                                      <Clock className="size-3" /> {isQuasar ? "PPT: Opens 1 Dec" : "Pending"}
+                                      <Clock className="size-3" /> {isSingularity ? "PPT: Live (Dec 20)" : isQuasar ? "PPT: Opens 1 Dec" : "Pending"}
                                     </span>
                                   )}
                                 </div>

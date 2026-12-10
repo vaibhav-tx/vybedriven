@@ -121,6 +121,14 @@ describe("Events Store & Vybe Driven Host Hub", () => {
     expect(isEventOrganizer(quasar, { email: "35shanmukhtawde@gmail.com" })).toBe(false);
     expect(isEventOrganizer(quasar, { email: "hello@goabuilds.com" })).toBe(false);
     expect(isEventOrganizer(quasar, { email: "guest@test.com" })).toBe(false);
+
+    // Singularity 2.0 grants organizer access ONLY to Singularity organizers / platform admin
+    const singularity = findOpportunity("singularity-2-kccemsr-2027");
+    expect(singularity).toBeDefined();
+    expect(isEventOrganizer(singularity, { email: "Singularity@kccemsr.edu.in" })).toBe(true);
+    expect(isEventOrganizer(singularity, { email: "pandeysatyam2030@gmail.com" })).toBe(true);
+    expect(isEventOrganizer(singularity, { email: "quasar@pvppcoe.ac.in" })).toBe(false);
+    expect(isEventOrganizer(singularity, { email: "guest@test.com" })).toBe(false);
   });
 
   it("handles event registration and isolates participant records", () => {
@@ -152,6 +160,19 @@ describe("Events Store & Vybe Driven Host Hub", () => {
     });
     expect(quasarReg.id).toMatch(/^QSR5-\d{5}$/);
     expect(quasarReg.teamCode).toMatch(/^QSR5-\d{5}$/);
+
+    const singularityReg = submitRegistration({
+      opportunitySlug: "singularity-2-kccemsr-2027",
+      opportunityTitle: "Singularity 2.0",
+      fullName: "Singularity Builder",
+      email: "singularitybuilder@test.com",
+      phone: "+91 84220 51436",
+      collegeOrCompany: "KCCEMSR Thane",
+      teamType: "team",
+      teamName: "Event Horizon",
+    });
+    expect(singularityReg.id).toMatch(/^SNG2-\d{5}$/);
+    expect(singularityReg.teamCode).toMatch(/^SNG2-\d{5}$/);
 
     // Guest can see their own registration
     const guestRegs = getUserRegistrations("guest-user-id", "guest@test.com");
