@@ -206,20 +206,22 @@ function Partners() {
 }
 
 const HOMEPAGE_PRIORITY: Record<string, number> = {
-  // Grid Priority: Goa Buildathon, newly added upcoming Luma events, and active national challenges
+  // Grid Priority: Goa Buildathon, newly added national hackathons & upcoming Luma events
   "goa-buildathon-2027": 1,
-  "santa-on-the-decks-mumbai-2026": 2,
-  "bitshala-bitcoin-101-mumbai-2026": 3,
-  "grok-bot-delhi-2026": 4,
-  "olliday-s2-ep4-mumbai-2026": 5,
-  "16vc-founders-day-bengaluru-2027": 6,
-  "luminar-creators-award-2027": 7,
-  "code-relay-5-iit-bhubaneswar": 8,
-  "lighthouse-hackathon-chandigarh-university-2027": 9,
-  "hacksprint-3-kahe-coimbatore": 10,
-  "skysparks-boeing-techkriti-iit-kanpur-2027": 11,
-  "shaastra-ctf-iit-madras-2027": 12,
-  "idea-competition-2026": 13,
+  "codebuild-2-dtu-2027": 2,
+  "innerve-11-ait-pune-2027": 3,
+  "santa-on-the-decks-mumbai-2026": 4,
+  "bitshala-bitcoin-101-mumbai-2026": 5,
+  "grok-bot-delhi-2026": 6,
+  "olliday-s2-ep4-mumbai-2026": 7,
+  "16vc-founders-day-bengaluru-2027": 8,
+  "luminar-creators-award-2027": 9,
+  "code-relay-5-iit-bhubaneswar": 10,
+  "lighthouse-hackathon-chandigarh-university-2027": 11,
+  "hacksprint-3-kahe-coimbatore": 12,
+  "skysparks-boeing-techkriti-iit-kanpur-2027": 13,
+  "shaastra-ctf-iit-madras-2027": 14,
+  "idea-competition-2026": 15,
 };
 
 function Events() {

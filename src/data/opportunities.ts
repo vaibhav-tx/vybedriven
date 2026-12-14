@@ -1120,6 +1120,271 @@ We're bringing together people who don't just want to talk about ideas — they 
   },
 
   {
+    slug: "codebuild-2-dtu-2027",
+    title: "CodeBuild 2.0",
+    type: "Hackathon",
+    tag: "24-Hour Offline Hackathon · Software Development · DTU Delhi",
+    description:
+      "CodeBuild 2.0, organised by CoBuild, Neural AI & SkillOP at Delhi Technological University (DTU), New Delhi, is a 24-hour offline hackathon where student builders turn ideas into working software solutions for a ₹6,00,000 prize pool.",
+    date: "Jan 15, 2027, 10:00 AM – Jan 16, 2027, 2:00 PM IST",
+    location: "Delhi Technological University (DTU), New Delhi, Delhi, India",
+    format: "In person",
+    prize: "₹6,00,000",
+    perks: [
+      {
+        icon: "gift",
+        emoji: "💰",
+        title: "₹6,00,000 Total Prize Pool",
+        description: "Win cash prizes, trophies, swags, goodies, vouchers, domains & premium subscriptions.",
+      },
+      {
+        icon: "rocket",
+        emoji: "⚡",
+        title: "24-Hour Offline Sprint at DTU",
+        description: "Shortlisted squads build live at Delhi Technological University on 15–16 January 2027.",
+      },
+      {
+        icon: "award",
+        emoji: "📦",
+        title: "Special CoBuild Boxes for Top 5 Teams",
+        description: "Top 5 winning teams receive dedicated trophies and packed CoBuild Boxes plus certificates.",
+      },
+      {
+        icon: "handshake",
+        emoji: "💻",
+        title: "No Fixed PPT Template Needed",
+        description: "Submit up to a 10-slide PPT showcasing problem statement, architecture, features & impact.",
+      },
+    ],
+    image: "/events/codebuild-2-banner.jpg",
+    imageFit: "contain",
+    imagePosition: "center center",
+    organizer: "CoBuild × Neural AI × SkillOP",
+    organizerEmail: "info@thecobuild.xyz",
+    registrationDeadline: "Jan 04, 2027 · 06:29 PM IST",
+    eligibility: "Student builders across colleges and universities nationwide",
+    teamSize: "2–4 Members",
+    fee: "Free",
+    status: "Registration open",
+    registrationUrl: "https://unstop.com/hackathons/codebuild-20-cobuild-1772164",
+    registrationLabel: "Register on Unstop",
+    registrationNote:
+      "Round 1 PPT submission is live through 03 Jan 2027 (Registration closes 04 Jan 2027). Officially hosted on Unstop — fill both Mandatory Forms listed in Round 1 details.",
+    contacts: [{ name: "CoBuild Organizers", phone: "info@thecobuild.xyz" }],
+    relatedLinks: [
+      { label: "Official Unstop Hackathon Page", url: "https://unstop.com/hackathons/codebuild-20-cobuild-1772164" },
+      { label: "Round 1 Mandatory Form 1", url: "https://forms.gle/xn4FYvpk4JYn1zKr8" },
+      { label: "Round 1 Mandatory Form 2", url: "https://forms.gle/gwDZAsZybaivFBh78" },
+    ],
+    overview: `### Welcome To CodeBuild 2.0! Where Ideas Find Builders.
+
+Ideas are only the beginning. The real challenge is turning them into something that works.
+
+**CodeBuild 2.0**, organised by **CoBuild, Neural AI & SkillOP**, is a 24-hour offline hackathon bringing together ambitious student builders at **Delhi Technological University (DTU), New Delhi** to solve problems, collaborate with fellow innovators, and turn ideas into practical technology solutions.
+
+**Highlights & Perks:**
+- **Prize Pool Worth ₹6,00,000:** Cash prizes, swags, goodies, vouchers, domains & premium subscriptions
+- **Special Recognition:** Every winning team receives a dedicated trophy, and the **Top 5 teams** receive a special CoBuild Box
+- **Round 1 PPT Guidelines:** Max **10 slides**, no specific template required — cover problem statement, proposed idea, approach, key features & expected impact
+- **Mandatory Forms:** Fill Form 1 (https://forms.gle/xn4FYvpk4JYn1zKr8) and Form 2 (https://forms.gle/gwDZAsZybaivFBh78) alongside your Unstop Round 1 entry
+
+*Note: CodeBuild 2.0 is officially hosted on Unstop by CoBuild. Vybe Driven lists this hackathon for builder discovery.*`,
+    schedule: [
+      {
+        title: "Round 1 — PPT Submission",
+        stageBadge: "Live · Round 1",
+        dateBadge: "Nov 16",
+        date: "16 Nov 26, 12:00 AM IST → 03 Jan 27, 11:59 PM IST",
+        description:
+          "Submit a PPT (max 10 slides, no specific format/template required) showcasing your problem statement, proposed idea, technical approach, key features, and expected impact.",
+        bullets: [
+          "Mandatory Form 1: https://forms.gle/xn4FYvpk4JYn1zKr8",
+          "Mandatory Form 2: https://forms.gle/gwDZAsZybaivFBh78",
+          "Maximum 10 slides; no rigid template format required.",
+        ],
+        evaluation: "Clarity of problem statement, technical approach, key features, and expected impact.",
+      },
+      {
+        title: "Offline Grand Finale at DTU",
+        stageBadge: "Final Round",
+        dateBadge: "Jan 15",
+        date: "15 Jan 27, 10:00 AM IST → 16 Jan 27, 02:00 PM IST",
+        description:
+          "Shortlisted teams join the 24-hour offline finale at Delhi Technological University (DTU), New Delhi to build from core features to a working prototype and pitch live before industry judges.",
+        bullets: [
+          "Day 1: Rapid development from core architecture to functional software prototype.",
+          "Day 2: Project evaluation, final pitches & live demos to industry experts followed by winner announcement.",
+        ],
+        evaluation: "Innovation, functionality, user experience, scalability, and real-world impact.",
+      },
+    ],
+    importantDates: [
+      { day: "16", month: "Nov", fullDate: "16 Nov 26, 12:00 AM IST", title: "Round 1 PPT Submission Opens" },
+      { day: "03", month: "Jan", fullDate: "03 Jan 27, 11:59 PM IST", title: "Round 1 PPT Deadline" },
+      { day: "04", month: "Jan", fullDate: "04 Jan 27, 06:29 PM IST", title: "Registration Deadline" },
+      { day: "15", month: "Jan", fullDate: "15 Jan 27, 10:00 AM IST", title: "Offline Grand Finale at DTU" },
+    ],
+    rewards: [
+      {
+        title: "Total Prize Pool (Worth ₹6,00,000)",
+        description: "Cash prizes + Swags & Goodies + Trophies + Premium Subscriptions + Domains.",
+        badge: "₹6,00,000",
+        type: "cash",
+      },
+      {
+        title: "Top 5 Teams — Special CoBuild Box",
+        description: "Dedicated trophy + special packed CoBuild Box for Top 5 winning squads.",
+        badge: "Top 5",
+        type: "special",
+      },
+      {
+        title: "Certificates & Goodies",
+        description: "Official certificates, swags & goodies provided to all offline finalists.",
+        badge: "Certificate",
+        type: "certificate",
+      },
+    ],
+    rewardsFootnote: "* All prizes and certificates will be released within 40 days after the event concludes.",
+  },
+
+  {
+    slug: "innerve-11-ait-pune-2027",
+    title: "Innerve 11",
+    type: "Hackathon",
+    tag: "24-Hour Grand Finale · India's Largest Student-Driven Hackathon · AIT Pune",
+    description:
+      "Innerve 11, proudly organized by AIT Open Source Software Club at Army Institute of Technology (AIT), Pune, is a zero-fee 24-hour national hackathon with a ₹12,00,000+ prize pool across 9 cutting-edge themes plus Open Innovation.",
+    date: "Jan 29, 2027 – Jan 30, 2027",
+    location: "Army Institute of Technology (AIT), Pune, Maharashtra, India",
+    format: "In person",
+    prize: "₹12,00,000+",
+    perks: [
+      {
+        icon: "gift",
+        emoji: "🏆",
+        title: "₹12,00,000+ Total Prize Pool",
+        description: "Winner ₹1,25,000, 1st Runner-Up ₹75,000, 2nd Runner-Up ₹50,000 + ₹15,000 Custom Sponsor PS rewards.",
+      },
+      {
+        icon: "brain",
+        emoji: "🧠",
+        title: "9 Innovation Themes + Open Innovation",
+        description: "Web3, Defence Systems, Healthcare, FinTech, Cybersecurity, EduTech, Game Dev, AR/VR & Logistics.",
+      },
+      {
+        icon: "coffee",
+        emoji: "🍽️",
+        title: "Zero Fee & Free Food",
+        description: "Completely free registration with complimentary meals provided to all hackathon finalists at AIT Pune.",
+      },
+      {
+        icon: "rocket",
+        emoji: "🛠️",
+        title: "24-Hour Mentored Grand Finale",
+        description: "Pitch ideas, get real-time mentor support, sponsor credits, and exclusive Innerve merchandise.",
+      },
+    ],
+    image: "/events/innerve-11-banner.jpg",
+    imageFit: "contain",
+    imagePosition: "center center",
+    organizer: "AIT Open Source Software Club (Army Institute of Technology, Pune)",
+    organizerEmail: "innerve@aitpune.edu.in",
+    registrationDeadline: "Dec 30, 2026",
+    eligibility: "Student innovators across India (Hardware or Software · Zero Registration Fee)",
+    teamSize: "2–4 Members",
+    fee: "Free",
+    status: "Registration open",
+    registrationUrl: "https://innerve-11.devfolio.co/overview",
+    registrationLabel: "Apply on Devfolio",
+    registrationNote:
+      "Completely free to apply on Devfolio! Check the Sample PPT link inside details and submit before applications close (~16 days left).",
+    contacts: [
+      { name: "Innerve Organizer Team", phone: "+91 95094 40704" },
+      { name: "Innerve Support Desk", phone: "innerve@aitpune.edu.in" },
+    ],
+    relatedLinks: [
+      { label: "Apply on Devfolio (Innerve 11)", url: "https://innerve-11.devfolio.co/overview" },
+      { label: "Sample PPT Template Link", url: "https://tinyurl.com/4y7s76zj" },
+      { label: "Innerve 11 Prizes on Devfolio", url: "https://innerve-11.devfolio.co/prizes" },
+    ],
+    overview: `### Nerve to Innovate — Innerve 11 at AIT Pune
+
+**Innerve 11** stands as India's Largest Student-Driven Hackathon, proudly organized by the **AIT Open Source Software Club** at the prestigious **Army Institute of Technology (AIT), Pune**. Dedicated to fueling creativity and real-world problem solving with **zero registration fees**.
+
+**Themes & Challenges (9 Domains + Open Innovation):**
+- Web3 & Blockchain · Defence Systems · Healthcare · FinTech · Cybersecurity · EduTech · Game Development · AR/VR · Logistics
+- Or explore **Open Innovation**, submitting any hardware or software solution that pushes boundaries.
+
+**Sample PPT Link:** https://tinyurl.com/4y7s76zj
+
+**What Finalists Receive:**
+- **Free Food:** Complimentary meals provided to all hackathon finalists
+- **Zero Registration Fee:** Open to student builders across India
+- **Sponsor Challenges:** Additional cash prizes up to ₹15,000 each for Custom Sponsor Problem Statements
+
+*Note: Innerve 11 is officially hosted on Devfolio by AIT Open Source Software Club. Vybe Driven lists this hackathon for builder discovery.*`,
+    schedule: [
+      {
+        title: "Applications & Idea Submission (Devfolio)",
+        stageBadge: "Open Now",
+        dateBadge: "Dec 30",
+        date: "Closes ~30 Dec 2026",
+        description:
+          "Apply with your 2–4 member squad on Devfolio across one of 9 themes or Open Innovation. Use the official sample PPT (https://tinyurl.com/4y7s76zj) when preparing your idea deck.",
+        bullets: [
+          "Sample PPT Link: https://tinyurl.com/4y7s76zj",
+          "Zero registration fee on Devfolio.",
+        ],
+        evaluation: "Innovation, domain relevance, feasibility, and technical clarity.",
+      },
+      {
+        title: "24-Hour Grand Finale Hackathon at AIT Pune",
+        stageBadge: "Grand Finale",
+        dateBadge: "Jan 29",
+        date: "29 Jan 27 → 30 Jan 27",
+        description:
+          "Shortlisted teams converge at Army Institute of Technology (AIT), Pune to pitch ideas, build with mentor support, and battle it out across 24 intensive hours.",
+        bullets: [
+          "Complimentary meals provided to all finalists.",
+          "Sponsor credits, mentorship, merchandise, and ₹12,00,000+ total prize pool.",
+        ],
+        evaluation: "Working prototype, sponsor problem alignment, impact, and live demo pitch.",
+      },
+    ],
+    importantDates: [
+      { day: "30", month: "Dec", fullDate: "Dec 30, 2026", title: "Devfolio Applications Close" },
+      { day: "29", month: "Jan", fullDate: "29 Jan 27", title: "24-Hour Grand Finale Begins (AIT Pune)" },
+      { day: "30", month: "Jan", fullDate: "30 Jan 27", title: "Final Judging & Awards" },
+    ],
+    rewards: [
+      {
+        title: "Winner — Innerve 11",
+        description: "Ultimate innovator team + exclusive Innerve rewards & sponsor perks.",
+        badge: "₹1,25,000 Cash",
+        type: "cash",
+      },
+      {
+        title: "First Runner-Up",
+        description: "Cash prize + Innerve goodies & sponsor credits.",
+        badge: "₹75,000 Cash",
+        type: "cash",
+      },
+      {
+        title: "Second Runner-Up",
+        description: "Recognized for outstanding technical excellence.",
+        badge: "₹50,000 Cash",
+        type: "cash",
+      },
+      {
+        title: "Custom Sponsor PS Winners",
+        description: "Up to ₹15,000 each for solving sponsor-introduced problem statements (Total Pool ₹12,00,000+).",
+        badge: "Up to ₹15,000",
+        type: "special",
+      },
+    ],
+  },
+
+  {
     slug: "luminar-creators-award-2027",
     title: "Luminar Creators Award 2027",
     type: "Competition",
@@ -2751,8 +3016,8 @@ The competition follows a **Jeopardy-style CTF format**, and participants may fo
   },
 
   // UPCOMING HACKATHONS & CONFERENCES (Nov 20 onwards)
-  { slug: "hack-in-hills-2026", title: "Hack in Hills ’26", type: "Hackathon", tag: "PPT → Prototype → Manali", description: "Compete online for one of 40 builder spots at a 24+ hour offline hackathon in the mountains of Manali.", date: "Nov 20, 2026", location: "Manali, Himachal Pradesh", format: "Hybrid", prize: "₹50,000 bounty pool", image: hackInHillsPoster.url, imageFit: "contain", organizer: "Web3 India × Builder Base", registrationDeadline: "Oct 5, 2026", eligibility: "Open registration; only 40 builders advance to the offline finale", teamSize: "See official registration", fee: "Free", status: "Registration open", registrationUrl: "https://unstop.com/o/dRs01iP/?ref=punmZRNS", overview: "Hack in Hills ’26 takes builders from PPT to prototype and then to Manali. From more than 7,000 registrations and 190,000+ reach, only 40 builders will qualify for the 24+ hour offline finale in the mountains, competing for a ₹50,000 bounty pool. Registration is completely free.", schedule: [{ title: "Registration closes", date: "Oct 5, 2026", description: "Submit through the official registration page." }, { title: "PPT and prototype selection", date: "Before Nov 20, 2026", description: "Entries progress from idea presentation to prototype review as 40 finalists are selected." }, { title: "Offline mountain sprint", date: "Nov 20, 2026", description: "The selected 40 builders compete in a 24+ hour offline hackathon in Manali." }] },
-  { slug: "enterprise-ai-summit-mumbai-2026", title: "Enterprise AI Summit Mumbai 2026", type: "Conference", tag: "Enterprise AI / India Stack", description: "A full-day summit on scaling autonomous systems across India’s digital public infrastructure.", date: "Dec 5, 2026 · 9 AM–6 PM", location: "Jio World Convention Centre, BKC, Mumbai", format: "In person", image: enterpriseAiSummitPoster.url, imageFit: "contain", organizer: "Stage-X", registrationDeadline: "Until capacity is reached", eligibility: "Enterprise leaders, technology decision-makers, builders, and AI practitioners", teamSize: "Individual registration", fee: "See official registration", status: "Registration open", registrationUrl: "https://luma.com/y2o1cuts", overview: "Stage-X Enterprise AI Summit Mumbai brings together people, ideas, and real-world impact around India Stack, scale, and digital public infrastructure. The Mumbai gathering focuses on deploying enterprise AI and scaling autonomous systems, as part of the Nine Cities, One Mission global summit network.", schedule: [{ title: "Registration", date: "Open now", description: "Register through the official event page while places remain." }, { title: "Enterprise AI Summit", date: "Dec 5, 2026 · 9 AM–6 PM", description: "A full day at Jio World Convention Centre focused on enterprise AI at scale." }] },
+  { slug: "hack-in-hills-2026", title: "Hack in Hills ’26", type: "Hackathon", tag: "PPT → Prototype → Manali", description: "Compete online for one of 40 builder spots at a 24+ hour offline hackathon in the mountains of Manali.", date: "Nov 20, 2026", location: "Manali, Himachal Pradesh", format: "Hybrid", prize: "₹50,000 bounty pool", image: hackInHillsPoster.url, imageFit: "contain", organizer: "Web3 India × Builder Base", registrationDeadline: "Oct 5, 2026", eligibility: "Open registration; only 40 builders advance to the offline finale", teamSize: "See official registration", fee: "Free", status: "Past event", registrationUrl: "https://unstop.com/o/dRs01iP/?ref=punmZRNS", overview: "Hack in Hills ’26 takes builders from PPT to prototype and then to Manali. From more than 7,000 registrations and 190,000+ reach, only 40 builders will qualify for the 24+ hour offline finale in the mountains, competing for a ₹50,000 bounty pool. Registration is completely free.", schedule: [{ title: "Registration closes", date: "Oct 5, 2026", description: "Submit through the official registration page." }, { title: "PPT and prototype selection", date: "Before Nov 20, 2026", description: "Entries progress from idea presentation to prototype review as 40 finalists are selected." }, { title: "Offline mountain sprint", date: "Nov 20, 2026", description: "The selected 40 builders compete in a 24+ hour offline hackathon in Manali." }] },
+  { slug: "enterprise-ai-summit-mumbai-2026", title: "Enterprise AI Summit Mumbai 2026", type: "Conference", tag: "Enterprise AI / India Stack", description: "A full-day summit on scaling autonomous systems across India’s digital public infrastructure.", date: "Dec 5, 2026 · 9 AM–6 PM", location: "Jio World Convention Centre, BKC, Mumbai", format: "In person", image: enterpriseAiSummitPoster.url, imageFit: "contain", organizer: "Stage-X", registrationDeadline: "Until capacity is reached", eligibility: "Enterprise leaders, technology decision-makers, builders, and AI practitioners", teamSize: "Individual registration", fee: "See official registration", status: "Past event", registrationUrl: "https://luma.com/y2o1cuts", overview: "Stage-X Enterprise AI Summit Mumbai brings together people, ideas, and real-world impact around India Stack, scale, and digital public infrastructure. The Mumbai gathering focuses on deploying enterprise AI and scaling autonomous systems, as part of the Nine Cities, One Mission global summit network.", schedule: [{ title: "Registration", date: "Open now", description: "Register through the official event page while places remain." }, { title: "Enterprise AI Summit", date: "Dec 5, 2026 · 9 AM–6 PM", description: "A full day at Jio World Convention Centre focused on enterprise AI at scale." }] },
 
   // PAST COMPLETED EVENTS (Concluded before Nov 18, 2026)
   { slug: "vecna-verse-2026", title: "VECNA VERSE", type: "Hackathon", tag: "National Level Hackathon", description: "Enter the unknown, build the impossible, and compete for prizes, opportunities, and national recognition.", date: "Oct 24–25, 2026", location: "Online round · Offline finale for qualifiers", format: "Hybrid", prize: "₹3 lakh+", image: vecnaVersePoster.url, imageFit: "contain", organizer: "Vybe Driven · RAAHIWORKS", registrationDeadline: "Concluded", eligibility: "B.Sc, B.Tech, B.E, M.Tech, PhD, and Diploma students from any year; cross-college, cross-branch, and cross-year teams welcome", teamSize: "Up to 4 members", fee: "See official registration", status: "Past event", registrationUrl: "https://forms.gle/cchs5bTCBp5N9g9X9", groupUrl: "https://chat.whatsapp.com/Bq82iqnQZz58uJbRp2k2C9", groupLabel: "Join WhatsApp Group for Details", overview: "VECNA VERSE is a national-level hackathon presented by Vybe Driven and powered by RAAHIWORKS. Participants entered an online first round (Oct 24–25) before qualifying teams advanced to an offline finale. The ₹3 lakh+ prize pool was joined by cash prizes, internship and job opportunities, exclusive goodies, platform credits, and networking with industry experts.", schedule: [{ title: "Registration", date: "Concluded", description: "Team registration concluded." }, { title: "Round 1 · Online", date: "Oct 24–25, 2026", description: "Teams competed online during the first qualifying round." }, { title: "Round 2 · Offline Finale", date: "Concluded", description: "Qualifying teams competed in the offline finale." }] },

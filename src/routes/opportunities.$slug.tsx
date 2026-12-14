@@ -1172,6 +1172,18 @@ function OpportunityDetails() {
                     alt="Singularity 2.0"
                     className="shrink-0 size-14 sm:size-16 rounded-xl object-contain border border-border/80 bg-black shadow-inner"
                   />
+                ) : item.slug === "codebuild-2-dtu-2027" ? (
+                  <img
+                    src="/events/codebuild-2-logo.png"
+                    alt="CodeBuild 2.0"
+                    className="shrink-0 size-14 sm:size-16 rounded-xl object-contain border border-border/80 bg-white p-1 shadow-inner"
+                  />
+                ) : item.slug === "innerve-11-ait-pune-2027" ? (
+                  <img
+                    src="/events/innerve-11-logo.png"
+                    alt="Innerve 11"
+                    className="shrink-0 size-14 sm:size-16 rounded-xl object-contain border border-border/80 bg-white p-1 shadow-inner"
+                  />
                 ) : (
                   <div className="shrink-0 size-14 rounded-xl border border-border/80 bg-black/90 p-1 flex flex-col items-center justify-center text-center shadow-inner">
                     <Sparkles className="size-5 text-neon" />
