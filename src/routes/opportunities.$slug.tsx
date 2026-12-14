@@ -763,14 +763,14 @@ function OpportunityDetails() {
     }
   }, [search.register, incomingJoinCode, item.registrationUrl, user, loading, isRegistered]);
 
-  // Prompt unauthenticated visitors to sign in or create an account
+  // Prompt unauthenticated visitors to sign in or create an account on platform-hosted events
   useEffect(() => {
-    if (!loading && !user && !getBuilderSession()) {
+    if (!loading && !user && !getBuilderSession() && !item.registrationUrl) {
       setExploreGateOpen(true);
     } else {
       setExploreGateOpen(false);
     }
-  }, [loading, user]);
+  }, [loading, user, item.registrationUrl]);
 
   const handleRegModalChange = (open: boolean) => {
     setRegModalOpen(open);
@@ -2504,12 +2504,17 @@ function OpportunityDetails() {
                     {/* Primary Registration Action & Join Team Option (3 options) */}
                     {item.registrationUrl ? (
                       <Button
-                        type="button"
-                        onClick={handleExternalRegisterClick}
+                        asChild
                         className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-brand px-6 py-5 text-sm font-bold text-primary-foreground shadow-glow hover:brightness-105 transition"
                       >
-                        {item.registrationLabel || "Register Now"}
-                        <ArrowRight className="size-4" />
+                        <a
+                          href={item.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                        >
+                          <span>{item.registrationLabel || "Register Now"}</span>
+                          <ArrowRight className="size-4" />
+                        </a>
                       </Button>
                     ) : (
                       item.status !== "Sold out" && (
@@ -2815,12 +2820,17 @@ function OpportunityDetails() {
                   <div className="grid grid-cols-2 gap-2">
                     {item.registrationUrl ? (
                       <Button
-                        type="button"
-                        onClick={handleExternalRegisterClick}
+                        asChild
                         className="col-span-2 w-full rounded-2xl bg-gradient-brand text-primary-foreground font-black h-11 text-sm shadow-glow hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2"
                       >
-                        <span>{item.registrationLabel || "Register"}</span>
-                        <ArrowRight className="size-4" />
+                        <a
+                          href={item.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                        >
+                          <span>{item.registrationLabel || "Register Now"}</span>
+                          <ArrowRight className="size-4" />
+                        </a>
                       </Button>
                     ) : (
                       <>

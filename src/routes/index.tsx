@@ -206,29 +206,20 @@ function Partners() {
 }
 
 const HOMEPAGE_PRIORITY: Record<string, number> = {
-  // Grid Priority: Goa Buildathon takes the top grid spot, followed by Supernova & top challenges
+  // Grid Priority: Goa Buildathon, newly added upcoming Luma events, and active national challenges
   "goa-buildathon-2027": 1,
-  "supernova-2026-quantumhack": 2,
-  "luminar-creators-award-2027": 3,
-  "beyond-9to5-buildathon-bengaluru-2026": 4,
-  "beyond-9to5-buildathon-mumbai-2026": 5,
-  "code-relay-5-iit-bhubaneswar": 6,
-  "apify-ai-tools-that-earn-bangalore-2026": 7,
-  "lighthouse-hackathon-chandigarh-university-2027": 8,
-  "hacksprint-3-kahe-coimbatore": 9,
-  "skysparks-boeing-techkriti-iit-kanpur-2027": 10,
-  "shaastra-ctf-iit-madras-2027": 11,
-  "idea-competition-2026": 12,
-  // Top Meetups & Summits
-  "semiconductor-deep-dive-hackerfab-mumbai": 13,
-  "mumbai-community-year-end-meet-ai-agents": 14,
-  "nerds-winter-of-code-paytm-noida-2026": 15,
-  "designmyx-26-myntra-bangalore": 16,
-  "bangalore-product-mixer-product-reactor": 17,
-  "unboxed-reimagining-stem-education-mumbai": 18,
-  "lovable-builders-in-bangalore-2026": 19,
-  "the-big-aaaart-club-delhi-2026": 20,
-  "paranormal-real-or-not-philosophical-discussion": 21,
+  "santa-on-the-decks-mumbai-2026": 2,
+  "bitshala-bitcoin-101-mumbai-2026": 3,
+  "grok-bot-delhi-2026": 4,
+  "olliday-s2-ep4-mumbai-2026": 5,
+  "16vc-founders-day-bengaluru-2027": 6,
+  "luminar-creators-award-2027": 7,
+  "code-relay-5-iit-bhubaneswar": 8,
+  "lighthouse-hackathon-chandigarh-university-2027": 9,
+  "hacksprint-3-kahe-coimbatore": 10,
+  "skysparks-boeing-techkriti-iit-kanpur-2027": 11,
+  "shaastra-ctf-iit-madras-2027": 12,
+  "idea-competition-2026": 13,
 };
 
 function Events() {

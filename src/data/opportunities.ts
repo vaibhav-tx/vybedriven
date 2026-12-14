@@ -104,7 +104,7 @@ export const opportunities: Opportunity[] = [
     eligibility: "Inter-collegiate students, developers, aspiring coders and tech enthusiasts across colleges (Solo or Teams of up to 3)",
     teamSize: "Solo or Teams of 2–3 Members",
     fee: "₹300 per team",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://supernova-hackathon-frontend.vercel.app",
     registrationLabel: "Register now",
     registrationNote: "Limited slots available. Register directly on the official Supernova portal. Teams can participate as solo, duo, or trio (up to 3 members).",
@@ -243,7 +243,7 @@ Internship opportunities will be provided to the winners through an interview-ba
     eligibility: "Working professionals, developers, engineers, founders & technology enthusiasts",
     teamSize: "Solo or 1–4 Members",
     fee: "Free (Approval Required)",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://luma.com/ikcmraz8?utm_source=vybedriven&utm_medium=community&utm_campaign=beyond9to5_mumbai",
     registrationLabel: "Request to Join",
     registrationNote: "Participation is application-based and strictly limited to 150 selected participants. Applications are reviewed on a rolling basis.",
@@ -390,7 +390,7 @@ Participation is application-based and limited to 150 selected participants. Sub
     eligibility: "Working professionals, developers, software engineers, AI/ML practitioners, Web3 builders, cybersecurity professionals, quantum enthusiasts & founders",
     teamSize: "Solo or 1–4 Members",
     fee: "Free (Approval Required)",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://luma.com/sfljztb7?utm_source=vybedriven&utm_medium=community&utm_campaign=beyond9to5_bengaluru",
     registrationLabel: "Request to Join",
     registrationNote: "Participation is application-based and limited to 150–200 selected participants. Applications are reviewed on a rolling basis.",
@@ -1306,6 +1306,362 @@ Bio ke link pe click karo (luminarcreatorsaward.com), form fill karo aur apna sl
   },
   // UPCOMING NEW EVENTS
   {
+    slug: "olliday-s2-ep4-mumbai-2026",
+    title: "Olliday S2-EP.4",
+    type: "Meetup",
+    tag: "Creative Speakeasy · Pollinate Labs · Khar West, Mumbai",
+    description:
+      "No Blueprint: figuring it out as you go. Pollinate's creative speakeasy featuring honest conversations with Bhavya Ramesh and director Bijoy Shetty at Nsquare Offices, Khar West, Mumbai.",
+    date: "Dec 23, 2026 · 6:45 PM – 9:45 PM IST",
+    location: "Nsquare Offices, St Theresa Rd, Khar West, Mumbai",
+    format: "In person",
+    prize: "Candid Creator & Director Speakeasy",
+    image: "/events/olliday-s2-ep4.jpg",
+    imageFit: "contain",
+    organizer: "Olliday · Pollinate Labs",
+    registrationDeadline: "Dec 23, 2026 · 6:45 PM IST",
+    eligibility: "Creators, designers, filmmakers, builders & creative community members",
+    teamSize: "Individual registration",
+    fee: "Free (Hosted on Lu.ma)",
+    status: "Registration open",
+    registrationUrl: "https://luma.com/8j1cekuh",
+    registrationLabel: "Register on Lu.ma",
+    registrationNote:
+      "Listed on Vybe Driven for community discovery. Official registrations and event hosting are managed directly on Lu.ma by Pollinate Labs / Olliday.",
+    relatedLinks: [
+      { label: "Official Lu.ma Event Page", url: "https://luma.com/8j1cekuh" },
+      { label: "Nsquare Offices (Google Maps)", url: "https://www.google.com/maps/search/?api=1&query=19.0665193%2C72.8333767&query_place_id=ChIJgQzG-cnJ5zsRo0wyJmTbnZE" },
+      { label: "Pollinate Labs (@pollinatelabs)", url: "https://www.instagram.com/pollinatelabs/?utm_source=luma" },
+    ],
+    perks: [
+      {
+        icon: "sparkles",
+        emoji: "🎙️",
+        title: "Bhavya Ramesh & Bijoy Shetty",
+        description: "Hear two self-taught creators share how they built bold independent careers with no blueprint.",
+      },
+      {
+        icon: "coffee",
+        emoji: "🌆",
+        title: "13th Floor Speakeasy at Khar West",
+        description: "An evening of honest conversation hosted at Pollinate Labs, Nsquare Offices (Opposite Blondie).",
+      },
+      {
+        icon: "handshake",
+        emoji: "🤝",
+        title: "Creative Community Evening",
+        description: "Meet makers, designers, storytellers, and founders from Mumbai's creative scene.",
+      },
+    ],
+    overview: `### No Blueprint: Figuring It Out As You Go
+
+Nobody hands you a set path to a creative life. Sometimes you throw out the rulebook, take the long way round, and work it out yourself.
+
+For the final **Olliday of 2026**, join **Pollinate's creative speakeasy** with two guests who did exactly that — two paths, no blueprint, one table:
+
+- **Bhavya Ramesh** (*where heritage finds its edge*): Trained as an engineer before teaching herself jewellery and building one of India's boldest sterling-silver labels handmade by Indian artisans.
+- **Bijoy Shetty** (*where madness becomes craft*): The self-taught director behind *Hanumankind's Big Dawgs*, bringing desi swagger and avant-garde cinema to music videos and beyond.
+
+**Venue:** Nsquare Offices, 302 St Theresa Rd, Khar West, Mumbai 400052 (13th floor, Pollinate Labs, Opposite Blondie).
+
+*Note: This event is officially hosted and ticketed on Lu.ma by Pollinate Labs / Olliday. Vybe Driven lists this event solely for builder & creator discovery.*`,
+    schedule: [
+      {
+        title: "Doors Open & Community Arrival",
+        date: "Dec 23, 2026 · 6:45 PM IST",
+        description: "Check in on the 13th floor at Pollinate Labs, Nsquare Offices, Khar West.",
+      },
+      {
+        title: "Fireside Table: Bhavya Ramesh & Bijoy Shetty",
+        date: "Dec 23, 2026 · 7:15 PM – 9:45 PM IST",
+        description: "Unfiltered conversation on creative hustle, unusual beginnings, and community networking.",
+      },
+    ],
+  },
+  {
+    slug: "santa-on-the-decks-mumbai-2026",
+    title: "SANTA ON THE DECKS",
+    type: "Networking",
+    tag: "Christmas Rooftop Sundowner · Live DJ & Pop-Ups · Mumbai",
+    description:
+      "Get ready for a festive Christmas sundowner hosted by Union Living at Varsity Rooftop, Santacruz West, Mumbai — featuring live DJ sets, Christmas pop-ups, flea market stalls, food, and games with free entry.",
+    date: "Dec 17, 2026 · 5:00 PM – 9:00 PM IST",
+    location: "Varsity Rooftop by Union Living, Santacruz West, Mumbai",
+    format: "In person",
+    prize: "Free Entry · Live DJ & Christmas Pop-Ups",
+    image: "/events/santa-on-the-decks.jpg",
+    imageFit: "contain",
+    organizer: "Union Living",
+    registrationDeadline: "Dec 17, 2026 · 5:00 PM IST",
+    eligibility: "Open to everyone — friends, creators, students & community members",
+    teamSize: "Individual / Friends RSVP",
+    fee: "Free (Hosted on Lu.ma)",
+    status: "Registration open",
+    registrationUrl: "https://luma.com/polgqw4x",
+    registrationLabel: "Register on Lu.ma",
+    registrationNote:
+      "Listed on Vybe Driven for community discovery. Official RSVPs and entry are managed directly on Lu.ma by Union Living.",
+    relatedLinks: [
+      { label: "Official Lu.ma Event Page", url: "https://luma.com/polgqw4x" },
+      { label: "Varsity by Union Living (Google Maps)", url: "https://www.google.com/maps/search/?api=1&query=19.0890381%2C72.83413019999999&query_place_id=ChIJNaIjA_vJ5zsRZkVQYjplelc" },
+    ],
+    perks: [
+      {
+        icon: "sparkles",
+        emoji: "🎧",
+        title: "Live DJ Rooftop Sundowner",
+        description: "Spend Thursday evening soaking in live DJ sets under the Santacruz rooftop sky.",
+      },
+      {
+        icon: "gift",
+        emoji: "🛍️",
+        title: "Christmas Pop-Ups & Flea Stalls",
+        description: "Browse festive stalls, seasonal treats, games, and great finds with friends.",
+      },
+      {
+        icon: "ticket",
+        emoji: "🎟️",
+        title: "Free Entry for Everyone",
+        description: "No invites or complicated plans needed — RSVP directly on Lu.ma and show up.",
+      },
+    ],
+    overview: `### Festive Christmas Sundowner at Varsity Rooftop 🎄🪩
+
+This Christmas, Union Living brings **SANTA ON THE DECKS** to **Varsity Rooftop, Santacruz West (Linking Rd), Mumbai**!
+
+- **Date:** Thursday, December 17, 2026
+- **Time:** 5:00 PM – 9:00 PM IST
+- **Featuring:** Live DJ sets, Christmas pop-ups, flea market stalls, music, food, and games
+- **Entry:** FREE for everyone!
+
+*Note: This event is officially hosted on Lu.ma by Union Living. Vybe Driven lists this opportunity for community discovery; all registrations and event proceedings take place on Lu.ma.*`,
+    schedule: [
+      {
+        title: "Rooftop Sunset & Pop-Up Stalls Open",
+        date: "Dec 17, 2026 · 5:00 PM IST",
+        description: "Explore Christmas flea market stalls, food, and festive rooftop games.",
+      },
+      {
+        title: "Santa on the Decks — Live DJ Sets",
+        date: "Dec 17, 2026 · 6:00 PM – 9:00 PM IST",
+        description: "Evening music, dancing, and social networking at Varsity Rooftop.",
+      },
+    ],
+  },
+  {
+    slug: "bitshala-bitcoin-101-mumbai-2026",
+    title: "Bitcoin 101: Keys, Transactions, and Mining Explained | Andheri, Mumbai",
+    type: "Meetup",
+    tag: "Hands-On Bitcoin Workshop · Testnet · Bitshala",
+    description:
+      "Hands-on, beginner-friendly workshop by Bitshala in Andheri, Mumbai. Learn cryptographic keys, the UTXO model, mempool, mining, and build, sign, and broadcast your own Bitcoin Testnet transaction.",
+    date: "Dec 19, 2026 · 10:50 AM – 1:00 PM IST",
+    location: "Andheri, Mumbai, Maharashtra (Register to See Address)",
+    format: "In person",
+    prize: "Guided Testnet Transaction & Study Cohort Connect",
+    image: "/events/bitshala-bitcoin-101.jpg",
+    imageFit: "contain",
+    organizer: "Bitshala Contributors",
+    registrationDeadline: "Dec 19, 2026 · 10:30 AM IST",
+    eligibility: "Beginners, developers, designers & curious builders (No coding required)",
+    teamSize: "Individual registration (Waitlist open)",
+    fee: "Free (Event Full · Waitlist on Lu.ma)",
+    status: "Event full",
+    registrationUrl: "https://luma.com/marhm7cz",
+    registrationLabel: "Join Waitlist on Lu.ma",
+    registrationNote:
+      "Currently at full capacity — click 'Join Waitlist on Lu.ma' to be notified if spots open. Hosted officially on Lu.ma by Bitshala; listed on Vybe Driven for community discovery.",
+    relatedLinks: [
+      { label: "Official Lu.ma Waitlist Page", url: "https://luma.com/marhm7cz" },
+      { label: "Bitshala Official Website", url: "https://bitshala.org/?utm_source=luma" },
+      { label: "Bitshala Discord Community", url: "https://discord.com/invite/STeQFVEWf9?utm_source=luma" },
+    ],
+    perks: [
+      {
+        icon: "laptop",
+        emoji: "₿",
+        title: "Guided Testnet Practice",
+        description: "Build, sign, and broadcast a live transaction on Bitcoin's risk-free Testnet.",
+      },
+      {
+        icon: "brain",
+        emoji: "🔑",
+        title: "First-Principles Mental Model",
+        description: "Understand keys, addresses, UTXO tracking, mempool validation, halving, and mining.",
+      },
+      {
+        icon: "users",
+        emoji: "🤝",
+        title: "Led by Bitshala Contributors",
+        description: "Beginner-friendly session with open Q&A — just bring a laptop and curiosity.",
+      },
+    ],
+    overview: `### Bitcoin from the Ground Up — Hands-On in Andheri, Mumbai
+
+How does Bitcoin work without a bank or central server? **Bitshala Contributors** break down Bitcoin's core mechanics in plain English and guide you step-by-step on **Bitcoin Testnet** (no real funds required, no coding experience needed).
+
+**Agenda Highlights:**
+- **Keys, Addresses & Ownership:** Cryptographic signatures and what wallets actually store.
+- **The UTXO Model & Transactions:** How pieces of bitcoin are tracked, validated, and queued in the mempool.
+- **Blocks, Mining & Supply:** Proof-of-work consensus, miner incentives, halvings, and the 21M cap.
+- **Hands-on Practice:** Build, sign, and broadcast a verified Testnet transaction yourself.
+
+*Note: Registrations and waitlist spots are managed directly on Lu.ma by Bitshala. Vybe Driven lists this session for Mumbai builder discovery.*`,
+    schedule: [
+      {
+        title: "Bitcoin Architecture & UTXO Deep Dive",
+        date: "Dec 19, 2026 · 10:50 AM – 12:00 PM IST",
+        description: "Keys, ownership, transactions, blocks, mining, and monetary supply.",
+      },
+      {
+        title: "Hands-On Testnet Transaction Lab & Q&A",
+        date: "Dec 19, 2026 · 12:00 PM – 1:00 PM IST",
+        description: "Guided exercise to construct, sign, and broadcast a Testnet transaction.",
+      },
+    ],
+  },
+  {
+    slug: "grok-bot-delhi-2026",
+    title: "Grok Bot Delhi",
+    type: "Meetup",
+    tag: "Community Demos · AI Meetup · New Delhi",
+    description:
+      "Grok Bot is coming to New Delhi! Hosted by SpaceXSI for Delhi, India featuring live community Grok Bot demos, internal use-case showcases, ambassador meetups, and builder networking.",
+    date: "Dec 19, 2026 · 11:00 AM – 3:00 PM IST",
+    location: "New Delhi, Delhi (Exact location unlocked upon approval)",
+    format: "In person",
+    prize: "Live AI Demos & Community Networking",
+    image: "/events/grok-bot-delhi.png",
+    imageFit: "contain",
+    organizer: "SpaceXSI for Delhi, India",
+    registrationDeadline: "Dec 19, 2026 · 10:30 AM IST",
+    eligibility: "AI builders, developers, creators & tech enthusiasts (Bring your laptop or phone)",
+    teamSize: "Individual registration",
+    fee: "Free (Approval Required on Lu.ma)",
+    status: "Approval required",
+    registrationUrl: "https://luma.com/grok-bot-delhi",
+    registrationLabel: "Request to Join on Lu.ma",
+    registrationNote:
+      "Registration is subject to host approval on Lu.ma. Listed on Vybe Driven for community discovery; approvals and venue details are handled directly on Lu.ma by SpaceXSI Delhi.",
+    relatedLinks: [
+      { label: "Official Lu.ma Event Page", url: "https://luma.com/grok-bot-delhi" },
+      { label: "SpaceXSI Delhi Host", url: "https://luma.com/spacexai-delhi?k=c" },
+    ],
+    perks: [
+      {
+        icon: "rocket",
+        emoji: "🤖",
+        title: "Community Grok Bot Demos",
+        description: "Watch live demos built by Delhi's AI community and explore real workflows.",
+      },
+      {
+        icon: "brain",
+        emoji: "⚡",
+        title: "Internal SpaceXSI Playbook",
+        description: "Learn how SpaceXSI puts Grok Bot to work internally across engineering tasks.",
+      },
+      {
+        icon: "users",
+        emoji: "🤝",
+        title: "Meet Team & Ambassadors",
+        description: "Network directly with SpaceXSI ambassadors and fellow builders — bring your laptop or phone!",
+      },
+    ],
+    overview: `### Grok Bot Is Coming to New Delhi
+
+Join **SpaceXSI for Delhi, India** on **Saturday, December 19, 2026 (11:00 AM – 3:00 PM IST)** for an interactive afternoon of Grok Bot demonstrations and builder networking.
+
+**What to Expect:**
+- Live Grok Bot demos showcased by the local community
+- Deep dive into how SpaceXSI uses Grok Bot internally
+- Meet the team, connect with ambassadors, and network with builders across Delhi NCR (bring your laptop or phone!)
+
+*Note: This event is officially hosted on Lu.ma by SpaceXSI for Delhi, India. Vybe Driven only lists this meetup for community discovery.*`,
+    schedule: [
+      {
+        title: "Welcome, Grok Bot Showcases & Internal Demos",
+        date: "Dec 19, 2026 · 11:00 AM – 1:30 PM IST",
+        description: "Community demos and behind-the-scenes look at SpaceXSI internal usage.",
+      },
+      {
+        title: "Team Meetup & Builder Networking",
+        date: "Dec 19, 2026 · 1:30 PM – 3:00 PM IST",
+        description: "Meet ambassadors, test workflows live, and connect with Delhi AI builders.",
+      },
+    ],
+  },
+  {
+    slug: "16vc-founders-day-bengaluru-2027",
+    title: "Founders Day — 16VC Bengaluru",
+    type: "Networking",
+    tag: "Founder Pitches · Angel Investors · AI Credits · Bengaluru",
+    description:
+      "16VC Founders Day brings ambitious founders, builders, investors, and startup operators to Awfis Prestige DotCom, Bengaluru for stage pitches, investor connections, AI credits, and a founders after-party.",
+    date: "Jan 30, 2027 · 2:00 PM – 6:00 PM IST",
+    location: "Awfis Prestige DotCom, Residency Rd, Ashok Nagar, Bengaluru",
+    format: "In person",
+    prize: "Investor Connects, AI Tool Credits & Founders After-Party",
+    image: "/events/16vc-founders-day.png",
+    imageFit: "contain",
+    organizer: "16VC (Sridhar Arunagiri & 16VC Team)",
+    registrationDeadline: "Jan 30, 2027 · 2:00 PM IST",
+    eligibility: "Startup founders, operators, angel investors, product builders & early-stage collaborators",
+    teamSize: "Individual registration (Waitlist open)",
+    fee: "Free (Event Full · Waitlist on Lu.ma)",
+    status: "Event full",
+    registrationUrl: "https://luma.com/f1ru037d",
+    registrationLabel: "Join Waitlist on Lu.ma",
+    registrationNote:
+      "Currently at full capacity — join the waitlist on Lu.ma to be notified if additional spots open. Hosted officially on Lu.ma by 16VC; listed on Vybe Driven for founder discovery.",
+    relatedLinks: [
+      { label: "Official Lu.ma Waitlist Page", url: "https://luma.com/f1ru037d" },
+      { label: "16VC Luma Calendar", url: "https://luma.com/16vc?k=c" },
+      { label: "Awfis Prestige DotCom (Google Maps)", url: "https://www.google.com/maps/search/?api=1&query=12.9685326%2C77.6009842&query_place_id=ChIJv2LAvngWrjsRloTnaJMSQ4Y" },
+    ],
+    perks: [
+      {
+        icon: "rocket",
+        emoji: "🎤",
+        title: "Founder Stage Pitches",
+        description: "Get on stage, showcase what you're building, and share your startup vision.",
+      },
+      {
+        icon: "handshake",
+        emoji: "💼",
+        title: "Investor & Studio Access",
+        description: "Meet angel investors, explore fundraising, and discover 16VC Studio GTM & product support.",
+      },
+      {
+        icon: "sparkles",
+        emoji: "🥂",
+        title: "AI Credits & Founders After-Party",
+        description: "Explore AI tool credits plus a post-event founders networking after-party in Bengaluru.",
+      },
+    ],
+    overview: `### 16VC Founders Day — Bengaluru 🥂
+
+Hosted by **Sridhar Arunagiri and the 16VC team** at **Awfis Prestige DotCom, 16/2 Residency Rd, Bengaluru**, Founders Day gathers ambitious founders, investors, and startup operators for a focused afternoon of pitching and deal-making.
+
+**What to Expect:**
+- **Founder Pitches & Investor Connections:** Showcase your startup on stage and meet angel investors.
+- **AI Credits & 16VC Studio:** Unlock access to AI tool credits and explore product, design, engineering, and GTM support.
+- **Co-Founder Networking & After-Party:** Meet potential co-founders and continue conversations at the founders after-party.
+
+*Note: This event is officially hosted on Lu.ma by 16VC. Vybe Driven lists this opportunity for startup community discovery; all waitlist entries and event logistics remain on Lu.ma.*`,
+    schedule: [
+      {
+        title: "Founder Stage Pitches & Investor Connects",
+        date: "Jan 30, 2027 · 2:00 PM – 5:30 PM IST",
+        description: "Startup showcases, angel investor conversations, and 16VC Studio sessions.",
+      },
+      {
+        title: "Founders After-Party & Community Mixer",
+        date: "Jan 30, 2027 · 5:30 PM – 6:00 PM+ IST",
+        description: "Celebrate with Bengaluru's founder and operator community following the pitches.",
+      },
+    ],
+  },
+  {
     slug: "semiconductor-deep-dive-hackerfab-mumbai",
     title: "Semiconductor Deep Dive: Lecture by HackerFab",
     type: "Meetup",
@@ -1322,7 +1678,7 @@ Bio ke link pe click karo (luminarcreatorsaward.com), form fill karo aur apna sl
     eligibility: "Students, founders, researchers, hardware engineers, chip designers & deep tech builders",
     teamSize: "Individual registration",
     fee: "Free (Approval Required)",
-    status: "Approval required",
+    status: "Past event",
     registrationUrl: "https://luma.com/qjs01ta3",
     registrationLabel: "Request to join",
     registrationNote: "Your registration is subject to host approval. Please register to request an invite.",
@@ -1396,7 +1752,7 @@ Hosted by **M33**, with **ABC** as the venue partner.
     eligibility: "Developers, automation architects, AI engineers, product leaders & curious builders",
     teamSize: "Individual registration",
     fee: "Free",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://luma.com/8acb6kin",
     registrationLabel: "Register now",
     registrationNote: "Welcome! Free registration on Lu.ma. No prep or laptop needed — just bring your curiosity and a fully charged phone for live interactive voting.",
@@ -1479,7 +1835,7 @@ Can't wait to enjoy the day with you all!`,
     eligibility: "Believers, skeptics, philosophers, storytellers & open-minded thinkers",
     teamSize: "Individual registration",
     fee: "Free (RSVP Required · Pay for own refreshments)",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://luma.com/wd2bwcm5",
     registrationLabel: "Register now",
     registrationNote: "Welcome! Free RSVP on Lu.ma. Ghosts are welcome too, but they have to RSVP like everyone else. Please leave the Ouija board at home.",
@@ -1548,7 +1904,7 @@ The conversation is open and guided — think real stories, thoughtful debate, a
     eligibility: "Developers, software engineers, UI/UX designers, founders, creators & technology innovators",
     teamSize: "Individual registration",
     fee: "Free (Approval Required)",
-    status: "Approval required",
+    status: "Past event",
     registrationUrl: "https://luma.com/1mjcegf0",
     registrationLabel: "Request to join",
     registrationNote: "Your registration is subject to host approval. Please register to request your builder spot.",
@@ -1619,7 +1975,7 @@ Come with ideas, curiosity, and a passion to build. Let's connect, collaborate, 
     eligibility: "Everyone welcome! Whether you sketch daily or haven't held a pencil since childhood.",
     teamSize: "Individual registration",
     fee: "Free (RSVP Required)",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://luma.com/vkvi441n",
     registrationLabel: "Register now",
     registrationNote: "Welcome! Free RSVP on Lu.ma. Note: If you register & do not show up, you are blacklisted for the next three events. Please attend if you RSVP!",
@@ -1690,7 +2046,7 @@ No prior art experience needed. Just bring yourself and your creative energy <3
     eligibility: "Developers, students, designers, and tech enthusiasts of all skill levels",
     teamSize: "Individual / Project squads",
     fee: "Free (Approval Required)",
-    status: "Approval required",
+    status: "Past event",
     registrationUrl: "https://luma.com/nerds-winter-of-code",
     registrationLabel: "Request to join",
     registrationNote: "Hosted at Paytm One Skymark, Noida. Register on Lu.ma to request your kickoff invite.",
@@ -1759,7 +2115,7 @@ The best way to learn technology is to build with it. Build Together. Learn Toge
     eligibility: "Product designers, UX/UI designers, design researchers, design leaders & creative technologists",
     teamSize: "Individual registration",
     fee: "Free (Approval Required)",
-    status: "Approval required",
+    status: "Past event",
     registrationUrl: "https://luma.com/vsr5vbew",
     registrationLabel: "Request to join",
     registrationNote: "Your registration is subject to host approval. Please register to request entry to Myntra Office.",
@@ -1825,7 +2181,7 @@ So, come along and join the party. Let's celebrate design, learn from each other
     eligibility: "Product managers of all levels. (Note: Exclusively for practicing PMs. Not open to current students or interns).",
     teamSize: "Individual registration",
     fee: "Free (Approval Required)",
-    status: "Approval required",
+    status: "Past event",
     registrationUrl: "https://luma.com/232qy3xn",
     registrationLabel: "Request to join",
     registrationNote: "Registration is subject to host approval. Exclusively for practicing product professionals.",
@@ -1894,7 +2250,7 @@ Product managers of all levels who want to expand their network and engage with 
     eligibility: "Students, educators, parents, school leaders, NGOs, edtech builders & community members",
     teamSize: "Individual / Family registration",
     fee: "Free",
-    status: "Registration open",
+    status: "Past event",
     registrationUrl: "https://luma.com/pfurunwu",
     registrationLabel: "Register now",
     registrationNote: "Welcome! Free registration on Lu.ma. Step into a space to explore the building blocks of our world and experiment with STEM in new ways.",
@@ -2124,7 +2480,7 @@ Registration is complete **only** when all team members (2 to 5 members) individ
     eligibility: "Developers, AI builders, data engineers, and founders. Solo or squads of 1–4 members.",
     teamSize: "1–4 Members",
     fee: "Free (Event Full · Waitlist Open)",
-    status: "Event full",
+    status: "Past event",
     registrationUrl: "https://luma.com/apify-yc12",
     registrationLabel: "Join waitlist",
     registrationNote: "The hackathon is currently at full capacity. Join the waitlist on Lu.ma to be alerted if spots open up. Complimentary breakfast, lunch, and chai provided!",
