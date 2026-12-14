@@ -830,6 +830,9 @@ export function updateTeamRoster(
     .map((t) => `${(t.name || "Member").trim()} (${(t.email || "").trim()})`)
     .join(", ");
 
+  const preservedSubmission = current.submission;
+  const d1TeamMembers = buildD1TeamMembersPayload(teamSummary, preservedSubmission);
+
   const updated: EventRegistration = {
     ...current,
     teamName: updates.teamName?.trim() || current.teamName,
@@ -837,6 +840,7 @@ export function updateTeamRoster(
     teamMembers: teamSummary || undefined,
     teamSize: `${1 + updates.teammates.length} members`,
     lookingForTeammates: updates.lookingForTeammates ?? current.lookingForTeammates,
+    submission: preservedSubmission,
     updatedAt: new Date().toISOString(),
   };
 
@@ -844,15 +848,16 @@ export function updateTeamRoster(
 
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
+    invalidateSyncCaches(updated.opportunitySlug, user?.id);
     notifyStoreChange();
 
-    // Background sync to Cloudflare D1
+    // Background sync to Cloudflare D1 (always preserving any existing PPT submission payload)
     d1Query(
       `UPDATE registrations SET team_name = ?, team_size = ?, team_members = ?, teammates = ?, looking_for_teammates = ?, updated_at = ? WHERE id = ?`,
       [
         updated.teamName || null,
         updated.teamSize,
-        updated.teamMembers || null,
+        d1TeamMembers,
         JSON.stringify(updated.teammates || []),
         updated.lookingForTeammates ? 1 : 0,
         new Date().toISOString(),
@@ -879,29 +884,30 @@ function parseTeammatesList(raw: unknown): TeammateDetail[] {
   return [];
 }
 
-function extractSubmissionFromRawTeamMembers(
+export function extractSubmissionFromRawTeamMembers(
   rawTeamMembers: unknown,
   fallbackSubmission?: IdeaSubmission
 ): IdeaSubmission | undefined {
-  if (fallbackSubmission) return fallbackSubmission;
-  if (typeof rawTeamMembers !== "string") return undefined;
-  try {
-    if (rawTeamMembers.startsWith("SUBMISSION::")) {
-      return JSON.parse(rawTeamMembers.slice(12));
-    }
-    if (rawTeamMembers.startsWith("{")) {
-      const parsed = JSON.parse(rawTeamMembers);
-      if (parsed?.submission) return parsed.submission;
-    }
-  } catch { }
-  return undefined;
+  if (typeof rawTeamMembers === "string") {
+    try {
+      if (rawTeamMembers.startsWith("SUBMISSION::")) {
+        const parsed = JSON.parse(rawTeamMembers.slice(12));
+        if (parsed && parsed.pptUrl) return parsed;
+      }
+      if (rawTeamMembers.startsWith("{")) {
+        const parsed = JSON.parse(rawTeamMembers);
+        if (parsed?.submission && parsed.submission.pptUrl) return parsed.submission;
+      }
+    } catch { }
+  }
+  return fallbackSubmission;
 }
 
-function buildD1TeamMembersPayload(
+export function buildD1TeamMembersPayload(
   teamSummary: string,
-  submission?: IdeaSubmission
+  submission?: IdeaSubmission | null
 ): string | null {
-  if (submission) {
+  if (submission !== undefined) {
     return JSON.stringify({
       summary: teamSummary,
       submission,
@@ -1423,11 +1429,12 @@ export async function joinTeamWithCode(
     throw new Error("You are already the Team Leader of this team!");
   }
 
-  // Atomic check against D1: fetch fresh cloud teammates so we NEVER overwrite concurrent joins!
+  // Atomic check against D1: fetch fresh cloud teammates AND team_members (to never erase PPT submission!)
   let cloudTeammates: TeammateDetail[] = [];
+  let preservedSubmission: IdeaSubmission | undefined = current.submission;
   try {
     const latestRows = await d1Query(
-      `SELECT teammates FROM registrations WHERE id = ? LIMIT 1`,
+      `SELECT teammates, team_members FROM registrations WHERE id = ? LIMIT 1`,
       [current.id]
     );
     if (latestRows && latestRows.length > 0) {
@@ -1436,6 +1443,10 @@ export async function joinTeamWithCode(
       else if (typeof raw === "string" && raw.trim()) {
         try { cloudTeammates = JSON.parse(raw); } catch { }
       }
+      preservedSubmission = extractSubmissionFromRawTeamMembers(
+        latestRows[0].team_members,
+        preservedSubmission
+      );
     }
   } catch (err) {
     console.warn("[joinTeamWithCode] D1 teammates fetch note:", err);
@@ -1484,6 +1495,7 @@ export async function joinTeamWithCode(
     teamMembers: teamSummary,
     teamSize: `${1 + updatedTeammates.length} members`,
     teamCode: current.teamCode || current.id,
+    submission: preservedSubmission,
     updatedAt: new Date().toISOString(),
   };
 
@@ -1498,15 +1510,17 @@ export async function joinTeamWithCode(
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
     localStorage.setItem("hd_guest_email", memberEmail);
+    invalidateSyncCaches(updatedTeam.opportunitySlug, memberData.userId);
     notifyStoreChange();
   }
 
-  // Persist directly to Cloudflare D1 cloud
+  // Persist directly to Cloudflare D1 cloud while preserving existing PPT submission JSON payload
+  const d1TeamMembers = buildD1TeamMembersPayload(teamSummary, preservedSubmission);
   try {
     await d1Db.updateRegistrationTeam(
       updatedTeam.id,
       updatedTeam.teamSize,
-      updatedTeam.teamMembers || null,
+      d1TeamMembers,
       updatedTeam.teammates || []
     );
     if (memberData.userId || memberEmail) {
@@ -1543,11 +1557,11 @@ export function updateRegistrationStatus(
   return true;
 }
 
-// Save or update Round 1 Idea Submission (PPT Round)
-export function saveIdeaSubmission(
+// Save or update Round 1 Idea Submission (PPT Round) — awaits Cloudflare D1 persistence first
+export async function saveIdeaSubmission(
   registrationId: string,
   submissionData: Omit<IdeaSubmission, "submittedAt"> & { submittedAt?: string }
-): EventRegistration {
+): Promise<EventRegistration> {
   const list = getStoredRegistrations();
   const index = list.findIndex(
     (r) => r.id === registrationId || r.teamCode === registrationId
@@ -1557,61 +1571,90 @@ export function saveIdeaSubmission(
   }
 
   const current = list[index];
+
+  // Merge latest cloud teammates first so concurrent member joins are never overwritten
+  let mergedTeammates = parseTeammatesList(current.teammates);
+  const isTestMode = typeof import.meta !== "undefined" && import.meta.env?.MODE === "test";
+  if (typeof window !== "undefined" && !isTestMode) {
+    try {
+      const remoteRows = await d1Query(
+        "SELECT teammates FROM registrations WHERE id = ? LIMIT 1",
+        [current.id]
+      );
+      if (remoteRows && remoteRows.length > 0 && remoteRows[0].teammates !== undefined) {
+        const cloudTeammates = parseTeammatesList(remoteRows[0].teammates);
+        if (cloudTeammates.length > 0) {
+          const mapByEmail = new Map<string, TeammateDetail>();
+          for (const t of mergedTeammates) {
+            if (t?.email) mapByEmail.set(t.email.trim().toLowerCase(), t);
+          }
+          for (const t of cloudTeammates) {
+            if (t?.email) mapByEmail.set(t.email.trim().toLowerCase(), t);
+          }
+          mergedTeammates = Array.from(mapByEmail.values());
+        }
+      }
+    } catch { }
+  }
+
+  const teamSummary =
+    mergedTeammates.length > 0
+      ? mergedTeammates.map((t) => `${(t.name || "Member").trim()} (${(t.email || "").trim()})`).join(", ")
+      : "";
+
   const fullSubmission: IdeaSubmission = {
     ...submissionData,
     submittedAt: current.submission?.submittedAt || submissionData.submittedAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
+  const payload = buildD1TeamMembersPayload(teamSummary, fullSubmission);
+
+  if (typeof window !== "undefined" && !isTestMode) {
+    await d1Query(
+      "UPDATE registrations SET team_members = ?, teammates = ?, team_size = ?, updated_at = ? WHERE id = ?",
+      [
+        payload,
+        JSON.stringify(mergedTeammates),
+        `${1 + mergedTeammates.length} members`,
+        new Date().toISOString(),
+        current.id,
+      ],
+      { throwOnError: true }
+    );
+  }
+
   const updated: EventRegistration = {
     ...current,
+    teammates: mergedTeammates,
+    teamMembers: teamSummary || undefined,
+    teamSize: `${1 + mergedTeammates.length} members`,
     submission: fullSubmission,
     projectIdea: fullSubmission.projectTitle,
     updatedAt: new Date().toISOString(),
   };
 
-  list[index] = updated;
+  const latestList = getStoredRegistrations();
+  const latestIdx = latestList.findIndex(
+    (r) => r.id === current.id || (current.teamCode && r.teamCode === current.teamCode)
+  );
+  if (latestIdx !== -1) {
+    latestList[latestIdx] = updated;
+  } else {
+    latestList.unshift(updated);
+  }
 
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
+    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(latestList));
+    invalidateSyncCaches(updated.opportunitySlug, updated.userId);
     notifyStoreChange();
-
-    // Persist to Cloudflare D1
-    const currentTeammates = Array.isArray(updated.teammates)
-      ? updated.teammates
-      : typeof (updated as any).teammates === "string"
-        ? (() => {
-          try {
-            return JSON.parse((updated as any).teammates);
-          } catch {
-            return [];
-          }
-        })()
-        : [];
-
-    const teamSummary =
-      currentTeammates.length > 0
-        ? currentTeammates.map((t: any) => `${t.name} (${t.email})`).join(", ")
-        : "";
-    const payload = JSON.stringify({
-      summary: teamSummary,
-      submission: updated.submission,
-    });
-
-    d1Query("UPDATE registrations SET team_members = ?, updated_at = ? WHERE id = ?", [
-      payload,
-      new Date().toISOString(),
-      updated.id,
-    ]).catch((err) => {
-      console.warn("[Database Sync] D1 submission update notice:", err);
-    });
   }
 
   return updated;
 }
 
 // Delete / reset Round 1 Idea Submission (allows fresh re-submission from scratch)
-export function deleteIdeaSubmission(registrationId: string): EventRegistration {
+export async function deleteIdeaSubmission(registrationId: string): Promise<EventRegistration> {
   const list = getStoredRegistrations();
   const index = list.findIndex(
     (r) => r.id === registrationId || r.teamCode === registrationId
@@ -1621,6 +1664,22 @@ export function deleteIdeaSubmission(registrationId: string): EventRegistration 
   }
 
   const current = list[index];
+  const currentTeammates = parseTeammatesList(current.teammates);
+  const teamSummary =
+    currentTeammates.length > 0
+      ? currentTeammates.map((t) => `${(t.name || "Member").trim()} (${(t.email || "").trim()})`).join(", ")
+      : "";
+  const payload = buildD1TeamMembersPayload(teamSummary, null);
+
+  const isTestMode = typeof import.meta !== "undefined" && import.meta.env?.MODE === "test";
+  if (typeof window !== "undefined" && !isTestMode) {
+    await d1Query(
+      "UPDATE registrations SET team_members = ?, updated_at = ? WHERE id = ?",
+      [payload, new Date().toISOString(), current.id],
+      { throwOnError: true }
+    );
+  }
+
   const updated: EventRegistration = {
     ...current,
     submission: undefined,
@@ -1628,41 +1687,16 @@ export function deleteIdeaSubmission(registrationId: string): EventRegistration 
     updatedAt: new Date().toISOString(),
   };
 
-  list[index] = updated;
+  const latestList = getStoredRegistrations();
+  const latestIdx = latestList.findIndex((r) => r.id === current.id);
+  if (latestIdx !== -1) {
+    latestList[latestIdx] = updated;
+  }
 
   if (typeof window !== "undefined") {
-    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(list));
+    localStorage.setItem(STORAGE_REGISTRATIONS, JSON.stringify(latestList));
+    invalidateSyncCaches(updated.opportunitySlug, updated.userId);
     notifyStoreChange();
-
-    // Persist to Cloudflare D1
-    const currentTeammates = Array.isArray(updated.teammates)
-      ? updated.teammates
-      : typeof (updated as any).teammates === "string"
-        ? (() => {
-          try {
-            return JSON.parse((updated as any).teammates);
-          } catch {
-            return [];
-          }
-        })()
-        : [];
-
-    const teamSummary =
-      currentTeammates.length > 0
-        ? currentTeammates.map((t: any) => `${t.name} (${t.email})`).join(", ")
-        : "";
-    const payload = JSON.stringify({
-      summary: teamSummary,
-      submission: null,
-    });
-
-    d1Query("UPDATE registrations SET team_members = ?, updated_at = ? WHERE id = ?", [
-      payload,
-      new Date().toISOString(),
-      updated.id,
-    ]).catch((err) => {
-      console.warn("[Database Sync] D1 submission delete notice:", err);
-    });
   }
 
   return updated;
@@ -2161,6 +2195,23 @@ export async function refreshUserRegistrationFromD1(
     }
 
     if (safeRows.length > 0) {
+      // Auto-heal: if user's local squad has a submitted PPT that was previously lost on D1 (e.g. during a roster update), push it back up to D1 automatically
+      const localSnapshot = getStoredRegistrations();
+      for (const row of safeRows) {
+        if (!row?.id) continue;
+        const remoteSubmission = extractSubmissionFromRawTeamMembers(row.team_members);
+        const localReg = localSnapshot.find((r) => r.id === row.id);
+        if (!remoteSubmission?.pptUrl && localReg?.submission?.pptUrl) {
+          try {
+            await saveIdeaSubmission(row.id, localReg.submission);
+            row.team_members = buildD1TeamMembersPayload(
+              row.team_members && typeof row.team_members === "string" ? row.team_members : "",
+              localReg.submission
+            );
+          } catch { }
+        }
+      }
+
       mergeRemoteRegistrations(safeRows);
       notifyStoreChange();
       const freshList = getStoredRegistrations();

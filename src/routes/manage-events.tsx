@@ -160,7 +160,7 @@ function ManageEventsPage() {
     }
   }, [editingPptReg]);
 
-  const handleSavePpt = (e: React.FormEvent) => {
+  const handleSavePpt = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingPptReg) return;
     const trimmed = newPptUrl.trim();
@@ -178,7 +178,7 @@ function ManageEventsPage() {
     try {
       setSavingPpt(true);
       const finalUrl = formatExternalUrl(trimmed);
-      saveIdeaSubmission(editingPptReg.id, {
+      await saveIdeaSubmission(editingPptReg.id, {
         projectTitle:
           editingPptReg.submission?.projectTitle ||
           editingPptReg.projectIdea ||
@@ -189,7 +189,7 @@ function ManageEventsPage() {
         demoUrl: editingPptReg.submission?.demoUrl,
         submittedBy: user?.email || "Organizer Update",
       });
-      toast.success("✅ Presentation deck link updated successfully!");
+      toast.success("✅ Presentation deck link updated & synced to cloud!");
       setEditingPptReg(null);
       setSyncTick((t) => t + 1);
     } catch (err: any) {
@@ -259,22 +259,33 @@ function ManageEventsPage() {
     }
     sql += " ORDER BY created_at DESC";
 
-    import("@/integrations/d1/client")
-      .then(({ d1Query }) => {
-        d1Query(sql, params)
-          .then((data) => {
-            if (!active || !data || !Array.isArray(data)) return;
-            mergeRemoteRegistrations(data, targetSlug);
-            setSyncTick((t) => t + 1);
-          })
-          .catch(() => {});
-      })
-      .catch(() => {});
+    const fetchLatestFromCloud = () => {
+      import("@/integrations/d1/client")
+        .then(({ d1Query, clearD1QueryCache }) => {
+          clearD1QueryCache();
+          d1Query(sql, params)
+            .then((data) => {
+              if (!active || !data || !Array.isArray(data)) return;
+              mergeRemoteRegistrations(data, targetSlug);
+              setSyncTick((t) => t + 1);
+            })
+            .catch(() => {});
+        })
+        .catch(() => {});
+    };
+
+    fetchLatestFromCloud();
+    const onFocusSync = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      fetchLatestFromCloud();
+    };
+    window.addEventListener("focus", onFocusSync);
 
     return () => {
       active = false;
       window.removeEventListener(EVENT_CHANGE_SIGNAL, onSync);
       window.removeEventListener("storage", onSync);
+      window.removeEventListener("focus", onFocusSync);
     };
   }, [selectedEventSlug, isGoaOrganizer, isQuasarOrganizer, isSingularityOrganizer, myEvents.length]);
 

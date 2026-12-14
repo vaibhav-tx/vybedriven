@@ -129,7 +129,7 @@ export function IdeaSubmissionModal({
     setShowConfirmModal(true);
   };
 
-  const handleFinalSubmit = () => {
+  const handleFinalSubmit = async () => {
     if (!isPublicConfirmed) {
       toast.error("Please confirm that your presentation link is PUBLIC before submitting.");
       return;
@@ -143,7 +143,7 @@ export function IdeaSubmissionModal({
       setSaving(true);
       const submitterName = user?.user_metadata?.full_name || user?.email || registration.fullName;
 
-      saveIdeaSubmission(
+      await saveIdeaSubmission(
         registration.id,
         {
           projectTitle: teamTitle,
@@ -155,12 +155,12 @@ export function IdeaSubmissionModal({
         }
       );
 
-      toast.success("🎉 Round 1 Idea Submission submitted successfully for your squad!");
+      toast.success("🎉 Idea Submission saved & synced for your squad!");
       setShowConfirmModal(false);
       onSubmitted?.();
       onOpenChange(false);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save submission. Please try again.");
+      toast.error(err?.message || "Failed to save submission to database. Please check internet and try again.");
     } finally {
       setSaving(false);
     }

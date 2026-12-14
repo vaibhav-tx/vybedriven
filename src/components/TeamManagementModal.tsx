@@ -39,6 +39,8 @@ import {
   isPlatformAdmin,
   mergeRemoteRegistrations,
   getStoredRegistrations,
+  extractSubmissionFromRawTeamMembers,
+  buildD1TeamMembersPayload,
   type EventRegistration,
   type TeammateDetail,
 } from "@/data/events-store";
@@ -373,17 +375,22 @@ export function TeamManagementModal({
     try {
       const safeTeammates = Array.isArray(teammates) ? teammates : [];
 
-      // Fetch latest cloud teammates so we never overwrite members who joined remotely!
+      // Fetch latest cloud teammates AND team_members so we never overwrite joined members OR PPT submissions!
       let latestCloudTeammates: TeammateDetail[] = [];
+      let preservedSubmission = registration.submission;
       try {
         const { d1Query } = await import("@/integrations/d1/client");
-        const freshRows = await d1Query("SELECT teammates FROM registrations WHERE id = ? LIMIT 1", [registration.id]);
+        const freshRows = await d1Query("SELECT teammates, team_members FROM registrations WHERE id = ? LIMIT 1", [registration.id]);
         if (freshRows && freshRows.length > 0) {
           const raw = freshRows[0].teammates;
           if (Array.isArray(raw)) latestCloudTeammates = raw;
           else if (typeof raw === "string" && raw.trim()) {
             try { latestCloudTeammates = JSON.parse(raw); } catch { }
           }
+          preservedSubmission = extractSubmissionFromRawTeamMembers(
+            freshRows[0].team_members,
+            preservedSubmission
+          );
         }
       } catch (err) {
         console.warn("[Cloud Save Team] D1 pre-fetch note:", err);
@@ -403,21 +410,21 @@ export function TeamManagementModal({
         .map((t) => `${(t.name || "Member").trim()} (${(t.email || "").trim()})`)
         .join(", ");
       const teamSize = `${1 + finalTeammates.length} members`;
+      const d1TeamMembersPayload = buildD1TeamMembersPayload(teamSummary, preservedSubmission);
 
-      // 1. Direct Cloudflare D1 execution
+      // 1. Direct Cloudflare D1 execution (preserving any existing PPT submission payload!)
       const { d1Db } = await import("@/integrations/d1/client");
       await d1Db.updateRegistrationTeam(
         registration.id,
         teamSize,
-        teamSummary || null,
+        d1TeamMembersPayload,
         finalTeammates,
         teamName.trim(),
-        lookingForTeammates
-      ).catch((err) => {
-        console.warn("[Cloud Save Team] D1 query note:", err);
-      });
+        lookingForTeammates,
+        { throwOnError: true }
+      );
 
-      // 2. Direct local store update with fallback to prevent "Registration not found"
+      // 2. Direct local store update with preserved submission and cloud fallback
       const updated = updateTeamRoster(
         registration.id,
         {
@@ -426,7 +433,7 @@ export function TeamManagementModal({
           lookingForTeammates,
         },
         user,
-        registration
+        { ...registration, submission: preservedSubmission }
       );
 
       toast.success("✅ Team details successfully updated and saved!");

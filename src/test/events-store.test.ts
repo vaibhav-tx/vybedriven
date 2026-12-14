@@ -14,6 +14,7 @@ import {
   leaveTeamRegistration,
   deleteTeamRegistration,
   saveIdeaSubmission,
+  updateTeamRoster,
   exportRegistrationsToCSV,
 } from "@/data/events-store";
 
@@ -465,22 +466,45 @@ describe("Events Store & Vybe Driven Host Hub", () => {
       opportunitySlug: "quasar-5-international-hackathon-2027",
     });
 
-    // Save a submission and confirm leave preserves it
-    saveIdeaSubmission(leaderReg.id, {
+    // Save a submission and confirm joinTeamWithCode, updateTeamRoster & leaveTeamRegistration ALL preserve it
+    await saveIdeaSubmission(leaderReg.id, {
       projectTitle: "Phoenix Squad",
-      track: "FINTECH",
+      track: "WASTE MANAGEMENT",
       summary: "Round 1",
       pptUrl: "https://drive.google.com/file/d/abc/view",
       submittedBy: "leader.del@example.com",
     });
 
+    await joinTeamWithCode(code, {
+      userId: "mate-3",
+      fullName: "Mate Three",
+      email: "mate3.del@example.com",
+      phone: "9876500004",
+      collegeOrCompany: "PVPPCOE",
+      opportunitySlug: "quasar-5-international-hackathon-2027",
+    });
+
+    const afterThirdJoin = getUserRegistrations("leader-1", "leader.del@example.com")[0];
+    expect(afterThirdJoin?.teammates?.length).toBe(3);
+    expect(afterThirdJoin?.submission?.pptUrl).toBe("https://drive.google.com/file/d/abc/view");
+
+    const afterRosterSave = updateTeamRoster(
+      leaderReg.id,
+      {
+        teamName: "Phoenix Squad Updated",
+        teammates: afterThirdJoin?.teammates || [],
+      },
+      { id: "leader-1", email: "leader.del@example.com" }
+    );
+    expect(afterRosterSave.submission?.pptUrl).toBe("https://drive.google.com/file/d/abc/view");
+
     const afterLeave = await leaveTeamRegistration(leaderReg.id, {
       id: "mate-1",
       email: "mate1.del@example.com",
     });
-    expect(afterLeave.teammates?.length).toBe(1);
-    expect(afterLeave.teammates?.[0].email).toBe("mate2.del@example.com");
-    expect(afterLeave.teamSize).toBe("2 members");
+    expect(afterLeave.teammates?.length).toBe(2);
+    expect(afterLeave.teammates?.some((t) => t.email === "mate2.del@example.com")).toBe(true);
+    expect(afterLeave.teamSize).toBe("3 members");
     expect(afterLeave.submission?.pptUrl).toBe("https://drive.google.com/file/d/abc/view");
     expect(getUserRegistrations("mate-1", "mate1.del@example.com").length).toBe(0);
     expect(getUserRegistrations("mate-2", "mate2.del@example.com").length).toBe(1);
