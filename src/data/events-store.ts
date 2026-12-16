@@ -324,6 +324,7 @@ export function createHostedOpportunity(input: {
     localStorage.setItem(STORAGE_HOSTED_EVENTS, JSON.stringify(updatedList));
     notifyStoreChange();
   }
+  clearCloudEventConfigCache();
 
   // Cloud sync to Cloudflare D1 so new event is immediately visible across all users & devices
   try {
@@ -457,6 +458,7 @@ export function updateHostedOpportunity(
     localStorage.setItem(STORAGE_HOSTED_EVENTS, JSON.stringify(list));
     notifyStoreChange();
   }
+  clearCloudEventConfigCache();
 
   // Cloud sync to Cloudflare D1 registrations table so all users see the updated event
   try {
@@ -495,6 +497,7 @@ export function deleteHostedOpportunity(
     localStorage.setItem(STORAGE_HOSTED_EVENTS, JSON.stringify(filtered));
     notifyStoreChange();
   }
+  clearCloudEventConfigCache();
 
   // Cloud sync deletion to Cloudflare D1
   try {
@@ -929,6 +932,7 @@ function invalidateSyncCaches(slug?: string, userId?: string | null) {
   }
   if (typeof window !== "undefined") {
     try {
+      sessionStorage.removeItem(CLOUD_EVENT_CONFIG_CACHE_KEY);
       if (userId) {
         sessionStorage.removeItem(`sb_regs_synced_${userId}`);
       }
@@ -2100,14 +2104,41 @@ export function useEventRegistrations(slug: string, options?: { enabled?: boolea
   return list;
 }
 
-// Global cloud synchronizer for hosted events config
+// Global cloud synchronizer for hosted events config (cached 5m per tab to avoid repeated D1 calls)
+const CLOUD_EVENT_CONFIG_CACHE_KEY = "hd_event_config_cache_v1";
+const CLOUD_EVENT_CONFIG_TTL_MS = 5 * 60 * 1000;
 let cloudSyncDone = false;
+
+function clearCloudEventConfigCache(): void {
+  cloudSyncDone = false;
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(CLOUD_EVENT_CONFIG_CACHE_KEY);
+  } catch { }
+}
+
 export function syncCloudStore(): void {
   if (typeof window === "undefined" || cloudSyncDone) return;
   cloudSyncDone = true;
+  try {
+    const rawCached = sessionStorage.getItem(CLOUD_EVENT_CONFIG_CACHE_KEY);
+    if (rawCached) {
+      const parsed = JSON.parse(rawCached) as { ts?: number; data?: any[] };
+      if (parsed?.ts && Date.now() - parsed.ts < CLOUD_EVENT_CONFIG_TTL_MS && Array.isArray(parsed.data)) {
+        mergeRemoteRegistrations(parsed.data);
+        return;
+      }
+    }
+  } catch { }
   d1Query("SELECT * FROM registrations WHERE id LIKE 'EVENT_CONFIG::%'")
     .then((data) => {
       if (data && Array.isArray(data)) {
+        try {
+          sessionStorage.setItem(
+            CLOUD_EVENT_CONFIG_CACHE_KEY,
+            JSON.stringify({ ts: Date.now(), data })
+          );
+        } catch { }
         mergeRemoteRegistrations(data);
       }
     })
@@ -2150,7 +2181,7 @@ export async function refreshUserRegistrationFromD1(
   const throttleKey = `${slug}::${cleanId}::${cleanEmail}`;
   const now = Date.now();
   const lastTime = lastRefreshTimes.get(throttleKey) || 0;
-  if (!options?.force && now - lastTime < 4000) {
+  if (!options?.force && now - lastTime < 15000) {
     const existing = getStoredRegistrations();
     return (
       existing.find(

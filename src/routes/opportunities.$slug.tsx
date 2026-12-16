@@ -716,7 +716,7 @@ function OpportunityDetails() {
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
       refreshUserRegistrationFromD1(item.slug, userId, userEmail);
-    }, 25000);
+    }, 90000);
 
     return () => {
       window.removeEventListener("focus", handleFocus);

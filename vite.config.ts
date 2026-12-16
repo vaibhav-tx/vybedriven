@@ -16,5 +16,49 @@ export default defineConfig({
   },
   nitro: {
     preset: process.env["NITRO_PRESET"] || (process.env["CF_PAGES"] ? "cloudflare-module" : "vercel"),
+    routeRules: {
+      "/l5e/assets-v1/**": {
+        headers: { "cache-control": "public, max-age=31536000, immutable" },
+      },
+      "/events/**": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/partners/**": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/favicon.png": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/logo.jpg": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/vybe-driven.png": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/vybe-driven.webp": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/vybe-driven@2x.webp": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/vybe-driven-lossless.webp": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/partner-n8n.png": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/partner-n8n-clean.webp": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/partner-thadomal.png": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/partner-thakur.png": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/partner-xie.png": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+    },
   },
 });

@@ -53,10 +53,12 @@ function normalizeD1Rows<T = any>(rows: any[]): T[] {
 }
 
 const queryCache = new Map<string, { time: number; data: any[] }>();
-const CACHE_TTL_MS = 3000; // 3 seconds in-memory deduplication for SELECT queries
+const inflightQueries = new Map<string, Promise<any[]>>();
+const CACHE_TTL_MS = 8000; // 8 seconds in-memory deduplication for SELECT queries
 
 export function clearD1QueryCache() {
   queryCache.clear();
+  inflightQueries.clear();
 }
 
 /**
@@ -78,11 +80,15 @@ export async function d1Query<T = any>(
 
   // If writing or modifying data, clear the read cache immediately so mutations are never stale
   if (!isSelect) {
-    queryCache.clear();
+    clearD1QueryCache();
   } else {
     const cached = queryCache.get(cacheKey);
     if (cached && Date.now() - cached.time < CACHE_TTL_MS) {
       return cached.data as T[];
+    }
+    const existing = inflightQueries.get(cacheKey);
+    if (existing) {
+      return existing as Promise<T[]>;
     }
   }
 
@@ -94,66 +100,79 @@ export async function d1Query<T = any>(
         window.location.origin === "null" ||
         !window.location.href?.startsWith("http")));
 
-  if (isServer) {
+  const runQuery = async (): Promise<T[]> => {
+    if (isServer) {
+      try {
+        const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database/${CF_DB_ID}/query`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${CF_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ sql, params }),
+        });
+        const data = (await res.json().catch(() => ({}))) as any;
+        if (!res.ok || data?.success === false || data?.result?.[0]?.success === false) {
+          const errMsg = data?.errors?.[0]?.message || data?.result?.[0]?.error || `D1 error (${res.status})`;
+          console.error("[D1 Server Query Error]", res.status, errMsg);
+          if (options?.throwOnError) throw new Error(errMsg);
+          return [];
+        }
+        const normalized = normalizeD1Rows<T>(data.result?.[0]?.results || []);
+        if (isSelect && inflightQueries.get(cacheKey) === pendingPromise) {
+          queryCache.set(cacheKey, { time: Date.now(), data: normalized });
+        }
+        return normalized;
+      } catch (err) {
+        console.error("[D1 Server Fetch Error]", err);
+        if (options?.throwOnError) throw err;
+        return [];
+      }
+    }
+
+    // Client-side execution via internal API proxy
     try {
-      const url = `https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database/${CF_DB_ID}/query`;
-      const res = await fetch(url, {
+      const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin : "";
+      const endpoint = origin ? `${origin}/api/d1` : "/api/d1";
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${CF_TOKEN}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ sql, params }),
       });
+
       const data = (await res.json().catch(() => ({}))) as any;
-      if (!res.ok || data?.success === false || data?.result?.[0]?.success === false) {
-        const errMsg = data?.errors?.[0]?.message || data?.result?.[0]?.error || `D1 error (${res.status})`;
-        console.error("[D1 Server Query Error]", res.status, errMsg);
+      if (!res.ok || data?.success === false) {
+        const errMsg = data?.error || `D1 client API error (${res.status})`;
+        console.error("[D1 Client API Error]", res.status, errMsg);
         if (options?.throwOnError) throw new Error(errMsg);
         return [];
       }
-      const normalized = normalizeD1Rows<T>(data.result?.[0]?.results || []);
-      if (isSelect) {
+
+      const normalized = normalizeD1Rows<T>(data.results || []);
+      if (isSelect && inflightQueries.get(cacheKey) === pendingPromise) {
         queryCache.set(cacheKey, { time: Date.now(), data: normalized });
       }
       return normalized;
     } catch (err) {
-      console.error("[D1 Server Fetch Error]", err);
+      console.error("[D1 Client Fetch Error]", err);
       if (options?.throwOnError) throw err;
       return [];
     }
-  }
+  };
 
-  // Client-side execution via internal API proxy
-  try {
-    const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin : "";
-    const endpoint = origin ? `${origin}/api/d1` : "/api/d1";
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ sql, params }),
+  const pendingPromise = runQuery();
+  if (isSelect) {
+    inflightQueries.set(cacheKey, pendingPromise);
+    pendingPromise.finally(() => {
+      if (inflightQueries.get(cacheKey) === pendingPromise) {
+        inflightQueries.delete(cacheKey);
+      }
     });
-
-    const data = (await res.json().catch(() => ({}))) as any;
-    if (!res.ok || data?.success === false) {
-      const errMsg = data?.error || `D1 client API error (${res.status})`;
-      console.error("[D1 Client API Error]", res.status, errMsg);
-      if (options?.throwOnError) throw new Error(errMsg);
-      return [];
-    }
-
-    const normalized = normalizeD1Rows<T>(data.results || []);
-    if (isSelect) {
-      queryCache.set(cacheKey, { time: Date.now(), data: normalized });
-    }
-    return normalized;
-  } catch (err) {
-    console.error("[D1 Client Fetch Error]", err);
-    if (options?.throwOnError) throw err;
-    return [];
   }
+  return pendingPromise;
 }
 
 /**

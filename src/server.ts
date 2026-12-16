@@ -44,6 +44,36 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+const PUBLIC_EDGE_PATHS = new Set([
+  "/",
+  "/events",
+  "/hackathons",
+  "/discover",
+  "/about",
+  "/contact",
+]);
+
+function withPublicEdgeCache(request: Request, url: URL, response: Response): Response {
+  if (request.method !== "GET" || url.search || response.status !== 200) {
+    return response;
+  }
+  const ct = response.headers.get("content-type") ?? "";
+  if (!ct.includes("text/html")) return response;
+
+  const isPublicPage =
+    PUBLIC_EDGE_PATHS.has(url.pathname) || url.pathname.startsWith("/opportunities/");
+  if (!isPublicPage) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set("Vercel-CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+  headers.set("CDN-Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
@@ -121,7 +151,8 @@ export default {
 
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return withPublicEdgeCache(request, url, normalized);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
